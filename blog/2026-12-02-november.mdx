@@ -1,0 +1,568 @@
+---
+slug: november-2026
+title: "Nov: Tebex, Server Queues, New Console & Badges!"
+authors: gtnardy
+tags: [updates]
+image: /img/blog/2022-november/november-news.webp
+---
+
+**Announcing the native Tebex integration, Server Queues & Steam ID bans, the built-in Tracy profiler, a new Console, Badge levels, Review votes & replies, Discussions and much more!**
+
+![](/img/blog/2022-november/november-news.webp)
+
+<MediaLegend>November News</MediaLegend>
+
+Welcome to our roundup of the latest updates from the last month!
+
+{/* truncate */}
+
+
+## 🪙 Native Tebex Integration {/* #native-tebex-integration */}
+
+![](/img/blog/2026-november/tebex-nanos-world.webp)
+
+<MediaLegend>Tebex + nanos world</MediaLegend>
+
+Introducing... **Server Monetization** with our native **[Tebex](https://www.tebex.io/)** integration! 🎉
+
+Tebex is a monetization platform made for game servers, and it is now the official and recommended way to sell on nanos world servers, built right into the game. Set your Tebex secret key in `tebex_secret` of your server's `Config.toml`, and your store is ready!
+
+
+### Why Tebex {/* #why-tebex */}
+
+- **Nothing to install**: easy setup with no plugin and no UI to build, your store shows up in the in-game menu (custom WebUI allowed).
+- **Shopping without leaving the server**: players browse your store in the **Escape Menu** and only open the browser to pay, with no account to create.
+- **Linked to Steam**: every purchase is linked to the player's Steam ID, so there is no username to type and it never goes to the wrong account.
+- **A checkout players trust**: payments happen on Tebex's well-known checkout, with cards, PayPal and many local payment methods.
+- **Less legal work for you**: Tebex is the merchant, so taxes, consumer law and payment data are on Tebex, and card details never touch your server.
+- **Protection from fraud**: Tebex handles chargebacks and fraud checks.
+- **Reliable delivery**: purchases are queued and retried, and delivered while the player is online or on their next visit, even after a server restart.
+- **Helps nanos world grow**: part of each sale funds the development of the game and the tools you build with. 💙
+
+
+### How it Works {/* #how-it-works */}
+
+Players press `Escape` on your server and your store is there, with your categories and packages. They pick a package, see its image, description, price and discount, and check out on Tebex.
+
+<MediaGallery>
+
+![](/img/docs/tebex/escape-menu-store.webp)
+
+![](/img/docs/tebex/item-popup.webp)
+
+![](/img/docs/tebex/purchase-pending.webp)
+
+![](/img/docs/tebex/purchase-completed.webp)
+
+</MediaGallery>
+
+<MediaLegend>A server's Tebex store in the Escape Menu, a package and its checkout</MediaLegend>
+
+Purchases are delivered through the commands you set up in the Tebex panel, while the player is online or on their next visit. You can handle them in your scripts with the <EventReference type="StaticClass" class_name="Tebex" event="OnlineCommand" /> and <EventReference type="StaticClass" class_name="Tebex" event="OfflineCommand" /> events:
+
+```lua title="Server/Index.lua" showLineNumbers
+Tebex.Subscribe("OnlineCommand", function(command_id, package_id, payment_id, command, player)
+	if (command == "vip " .. player:GetSteamID()) then
+		player:SetValue("vip", true, true)
+		Chat.BroadcastMessage(player:GetName() .. " is now VIP, thank you!")
+		-- Add any additional logic here like storing in your database
+
+		-- Prevents the command from running in the console
+		return false
+	end
+end)
+```
+
+You can also build your own store, selling from an NPC, a chat command or your own menus:
+
+- Create your own UI with a <Classes.WebUI />, fetching your store's data directly from the Tebex APIs with the public token from <MethodReference type="StaticClass" class_name="Tebex" method_name="GetPublicToken" show_class_name />.
+- Or list your packages by category with <MethodReference type="StaticClass" class_name="Tebex" method_name="GetCategoriesAsync" show_class_name />.
+
+Then call <MethodReference type="StaticClass" class_name="Tebex" method_name="OpenCheckoutOverlay" show_class_name /> to open the checkout of a package in the in-game overlay. The built-in Store tab can be hidden with <MethodReference type="StaticClass" class_name="Client" method_name="SetEscapeMenuStoreVisibility" show_class_name />.
+
+:::note
+
+Tebex is optional: servers that already have their own payment system can keep using it. What you may sell, whatever you use, is defined by the Creator Monetization Policy in our [Terms of Service](https://gohorsestudios.com/tos).
+
+Each sale made through the integration has a `15%` fee on the sale price: `5%` goes to Tebex and `10%` goes to nanos world. As the seller, you are still responsible for what you sell, your players' support and refunds.
+
+:::
+
+The Monetization guide has everything to get started, from creating your Tebex project to submitting your store for review:
+
+<ReferenceLink href="core-concepts/server-manual/monetization">Server Monetization</ReferenceLink>
+<ReferenceLink href="scripting-reference/static-classes/tebex">Tebex Scripting Reference</ReferenceLink>
+
+
+## Server Queues & Loading Screen {/* #server-queues--loading-screen */}
+
+![](/img/blog/2026-november/queue-loading-screen.webp)
+
+<MediaLegend>Waiting in the queue of a full server with Default Queue</MediaLegend>
+
+Servers can now **hold** a connecting player in the loading screen, with a custom message, before they start downloading anything. This allows queues, reserved slots or waiting for a database or web API check.
+
+Call <MethodReference type="StaticClass" class_name="Server" method_name="HoldConnection" show_class_name /> inside <EventReference type="StaticClass" class_name="Server" event="PlayerConnect" />, then <MethodReference type="StaticClass" class_name="Server" method_name="ReleaseConnection" show_class_name /> when they can join. <MethodReference type="StaticClass" class_name="Server" method_name="GetHeldConnections" show_class_name /> lists everyone waiting, and the new `max_held_connections` setting allows extra connections to wait beyond the server's max players.
+
+```lua title="Server/Index.lua" showLineNumbers
+Server.Subscribe("PlayerConnect", function(ip, player_account_id, player_name, player_steam_id)
+	Server.HoldConnection(player_steam_id, "checking the whitelist...")
+
+	CheckWhitelist(player_steam_id, function(allowed)
+		if (allowed) then
+			Server.ReleaseConnection(player_steam_id)
+		else
+			Server.KickBySteamID(player_steam_id, "You are not whitelisted!")
+		end
+	end)
+end)
+```
+
+The player will stay in the loading screen with the waiting message and how long the he has been waiting.
+
+Also, <EventReference type="StaticClass" class_name="Server" event="PlayerConnect" /> now fires after the Steam authentication, making sure the player is authenticated and the values are verified before proceeding.
+
+We also released a new **[Default Queue](https://nanos-world.com/store/packages/default-queue)** package, a ready to use first-come first-served queue built with this new API! Just add it to your server and set `max_held_connections`, and players joining a full server wait in line, seeing their position in the loading screen.
+
+<ReferenceLink href="https://nanos-world.com/store/packages/default-queue">Default Queue on the Vault</ReferenceLink>
+
+<ReferenceLink href="core-concepts/scripting/player-lifecycle#holding-a-connection">Holding a Connection</ReferenceLink>
+
+
+## Steam ID Bans & Kicks {/* #steam-id-bans--kicks */}
+
+Kicks and bans now use the player's **Steam ID**. The new <MethodReference type="StaticClass" class_name="Server" method_name="KickBySteamID" show_class_name /> and <MethodReference type="StaticClass" class_name="Server" method_name="BanBySteamID" show_class_name /> replace the old AccountID versions (witch are deprecated), and <MethodReference type="StaticClass" class_name="Server" method_name="IsBanned" show_class_name /> and <MethodReference type="StaticClass" class_name="Server" method_name="GetBans" show_class_name /> let you check and list bans.
+
+Bans are now saved in a new `Bans.toml` file next to `Config.toml`, keeping the player's name, the reason and the date:
+
+```toml title="Bans.toml"
+[[ban]]
+    steam_id =  "76561197960287930"
+    username =  "SomePlayer"
+    reason =    "cheating"
+    banned_at = 2026-11-20T15:04:05Z
+```
+
+You can also edit it by hand while the server is off, and only `steam_id` is required. The server console can also kick, ban and unban by Steam ID, including players who are offline, and the `players` command now shows everyone's Steam ID too.
+
+
+## Built-in Tracy Profiler {/* #built-in-tracy-profiler */}
+
+![](/img/blog/2026-november/tracy.webp)
+
+<MediaLegend>Tracy connected to the game client</MediaLegend>
+
+**Tracy** now works on the **client side** too! Before, it was only available on a separate Tracy server executable. Now it is built into the game client and all server builds, with no `--tracy` flag anymore: just open Tracy and connect to the game or the server.
+
+Captures now include Lua callbacks, logs, memory, network, loading stages, Unreal frame phases, GPU, draw calls, audio and garbage collection, all in labeled categories.
+
+Scripts can also add their own markers with <MethodReference type="StaticClass" class_name="Debug" method_name="ProfileZone" show_class_name />, <MethodReference type="StaticClass" class_name="Debug" method_name="ProfilePlot" show_class_name /> and <MethodReference type="StaticClass" class_name="Debug" method_name="ProfileMessage" show_class_name />, to find out exactly what in your code is slow.
+
+See the updated Profiling guide for how to use Tracy and the new profiling functions:
+
+<ReferenceLink href="core-concepts/scripting/profiling">Profiling</ReferenceLink>
+
+
+## Performance & Big Servers {/* #performance--big-servers */}
+
+### Loading Optimization {/* #loading-optimization */}
+
+We did several improvements to make it easier to join and run servers with lots of players and entities. Local file validation is faster, cache updates are batched, there is less work per actor and per network message, and asset loads are grouped together.
+
+The list of assets a joining player loads is now built from the entities that actually exist, plus what you explicitly precache with <MethodReference type="StaticClass" class_name="Assets" method_name="Precache" show_class_name />.
+
+
+### Loading Assets in the Background {/* #loading-assets-in-the-background */}
+
+Entities and attached meshes load their assets right away when created, which can freeze the game for a moment when the asset is big, or when many are created at once (e.g. dressing several Characters at the same time).
+
+The new <MethodReference type="StaticClass" class_name="Assets" method_name="LoadAsync" show_class_name /> loads an asset in the **background** on the client, and calls you back when it's ready. For example, to add a client-side hair to every Character only after its mesh is loaded:
+
+```lua title="Client/Index.lua" showLineNumbers
+local hair_mesh = "my-asset-pack::SK_MyHair"
+
+Character.Subscribe("Spawn", function(character)
+	Assets.LoadAsync(hair_mesh, AssetType.SkeletalMesh, function(success)
+		-- The Character may have been destroyed while the mesh was loading
+		if (not success or not character:IsValid()) then return end
+
+		character:AddSkeletalMeshAttached("hair", hair_mesh)
+	end)
+end)
+```
+
+The asset stays cached afterwards, so the next Characters get their hair right away. You can also check if an asset is already loaded with <MethodReference type="StaticClass" class_name="Assets" method_name="IsLoaded" show_class_name />.
+
+:::note
+
+`LoadAsync` only loads assets the client already has, it doesn't download Asset Packs. And loaded assets stay in memory, so only preload what is useful!
+
+:::
+
+<ReferenceLink href="core-concepts/server-manual/optimizing-hundreds-players#asynchronous-loading">Loading Assets in Advance</ReferenceLink>
+
+
+### HTTP File Download {/* #http-file-download */}
+
+Server files of 1 MB or more are now downloaded through the native HTTP server by default, falling back to the old socket transfer when needed. Clients download up to 8 files at the same time.
+
+Server owners can cap the total upload with the new `max_http_transfer_rate` setting.
+
+
+### Optimizing for Hundreds of Players {/* #optimizing-for-hundreds-of-players */}
+
+We also wrote a new guide with everything we learned: what gets expensive, which network settings matter, how to use remote events, triggers and client-side entities wisely, and how to load assets in advance.
+
+<ReferenceLink href="core-concepts/server-manual/optimizing-hundreds-players">Optimizing for Hundreds of Players</ReferenceLink>
+
+
+### Other Performance Improvements {/* #other-performance-improvements */}
+
+- Most built-in character, prop, weapon and vehicle meshes now use **Nanite**.
+- New *experimental* **Animation Quality** setting, which controls how often distant characters animate.
+- Shotguns reuse their particles, limit impact effects based on graphics quality and play their sounds once per shot.
+- Runtime loaded images are imported through a queue, which skips duplicates and cancels pending imports on disconnect.
+- WebUI popups now allocate a texture sized to the popup on demand, reducing texture memory use.
+- Buoyant objects skip water queries while static or held.
+- Starting the microphone no longer stalls the game.
+
+
+## The New Console {/* #the-new-console */}
+
+The client **Console** was rebuilt from scratch! Text can now be selected and copied, long lines wrap, and it supports multiple colors and ANSI codes. You can also filter the logs by category.
+
+![](/img/blog/2026-november/console.webp)
+
+<MediaLegend>The new Console with selectable text</MediaLegend>
+
+On the server, the `clear` command now erases the scrollback and the visible screen.
+
+
+## Markdown Everywhere {/* #markdown-everywhere */}
+
+The game now renders **Markdown** in Vault descriptions, changelogs, Game Jams, news, Tebex descriptions and the Escape Menu, with links, tables and highlighted code blocks with a copy button.
+
+<MethodReference type="StaticClass" class_name="Client" method_name="SetEscapeMenuText" show_class_name /> now takes Markdown as well. The old rich-text tags are deprecation.
+
+![](/img/blog/2026-november/markdown-escape-menu.webp)
+
+<MediaLegend>Markdown with code blocks in a Vault page in the Escape Menu</MediaLegend>
+
+
+## WebP Support {/* #webp-support */}
+
+nanos world now supports **WebP** images everywhere! WebP images are much smaller than PNG or JPG with the same quality, so they download and load faster.
+
+- **Vault images**: covers, screenshots and icons of Packages, Assets and Projects (and also badge artwork and Game Jam images) are now saved as WebP. You can upload them as WebP too.
+- **Runtime textures**: images loaded by scripts from your Packages or Asset Packs (e.g. `package://my-package/image.webp`) can now be WebP.
+- **Server and Package images**: `Server.webp` (the server logo in the Server Browser), and `Package.webp` and `Assets.webp` (the image of your local Packages and Asset Packs in the Vault) are now supported.
+
+Image paths without an extension now try `.webp` first, then `.png` and `.jpg`.
+
+
+## Gameplay Improvements {/* #gameplay-improvements */}
+
+### Improved Camera Shakes {/* #improved-camera-shakes */}
+
+Camera shakes were improved: taking damage now shakes the camera in the direction of the hit (scaled by the damage), firing shakes it based on the weapon's recoil, and explosions and vehicle crashes got their own shakes. There is a new **Camera Shake Intensity** setting for those who prefer less (or more) of it!
+
+
+### Water Vehicles Improvements {/* #water-vehicles-improvements */}
+
+Water vehicles now explode too, with effects, damage and burned materials. The **Motorboat** and **Fishing Boat** also no longer show water inside their hull.
+
+![](/img/blog/2026-november/boat-water-mask.webp)
+
+<MediaLegend>No more water inside the Fishing Boat's hull</MediaLegend>
+
+
+### Body Materials {/* #body-materials */}
+
+Melee hits, explosions, falls and being run over now use the character's **body material** for their effects and sounds, so only flesh bleeds. No more bleeding skeletons! 😅
+
+
+### Debug Visualizations {/* #debug-visualizations */}
+
+<MediaGallery>
+
+![](/img/blog/2026-november/debug-visualizations.webp)
+
+![](/img/blog/2026-november/debug-weapons.webp)
+
+</MediaGallery>
+
+<MediaLegend>Vehicles, sounds, lights and cables visualizations, and the weapons sockets</MediaLegend>
+
+We added a bunch of new **debug visualizations**, to help you see what is going on in your game-modes and maps!
+
+They can be toggled individually in the new **Gameplay Debug Settings**: lights, cables, players VOIP, decals, grenades, character AI paths, water pontoons & buoyancy, weapons, melees, vehicle suspension and wheels, character capsules, sounds and the NavMesh.
+
+![](/img/blog/2026-november/debug-settings.webp)
+
+<MediaLegend>The Gameplay Debug Settings</MediaLegend>
+
+Also now Debug labels are now centered on their points (and not left aligned anymore).
+
+
+### Other Gameplay Improvements {/* #other-gameplay-improvements */}
+
+- Mouse sensitivity is now consistent across different FOVs, and slows down when zooming. The slider is more precise, and `Shift` + mouse wheel adjusts it finely.
+- Vehicle exits avoid obstacles, and you can no longer interact with things through walls.
+- Players can now be reported from their in-game profile.
+- The Server Browser now uses the game mode's Vault cover when a server has no logo.
+- The welcome popup has a **Don't show again** option.
+- **Connect By IP** accepts `:7777` as a shortcut for localhost on that port.
+
+
+## Vault {/* #vault */}
+
+### Resumable Downloads {/* #resumable-downloads */}
+
+Vault downloads now **resume** after an interruption, including on servers and command-line downloads canceled with `Ctrl+C`.
+
+
+### New Vault Download Flags {/* #new-vault-download-flags */}
+
+The server got the new `--vault_download` flag, to choose what it downloads from the Vault when starting:
+
+- `--vault_download missing`: downloads the Packages, Maps and Asset Packs your server needs that are not installed.
+- `--vault_download update`: also updates the installed ones that are outdated.
+
+For example, to host our **[Halloween](https://nanos-world.com/store/packages/halloween)** game-mode on its **[Halloween City Park](https://nanos-world.com/store/packages/halloween-city-park-map)** map, on a server that has none of them installed:
+
+```shell
+./NanosWorldServer.exe --game_mode "halloween" --map "halloween-city-park-map" --vault_download missing
+```
+
+The server downloads the game-mode and the map, and every Asset Pack they need (`halloween-city-park`, `gknight` and `fantasy-weapon-pack`).
+
+By default, missing Asset Packs are now loaded **lean**: the server only downloads their `Assets.toml`, and the players download the Asset Pack itself from the Vault when joining. This keeps your server small and fast to set up, as big Asset Packs like a whole map's are not stored on it. To download the whole Asset Packs to the server instead, add `--vault_full_assets`:
+
+```shell
+./NanosWorldServer.exe --game_mode "halloween" --map "halloween-city-park-map" --vault_download update --vault_full_assets
+```
+
+With `update`, the next time the server starts it also updates the game-mode, the map and their Asset Packs if a new version was released on the Vault.
+
+:::note
+
+`--auto_download` and `--use_vault_assets_lean` are now deprecated. Use the new variants instead.
+
+:::
+
+<ReferenceLink href="core-concepts/server-manual/server-configuration#vault-downloads">Vault Downloads</ReferenceLink>
+
+
+## Website & Community {/* #website--community */}
+
+### Review Votes & Replies {/* #review-votes--replies */}
+
+Reviews can now be voted as **helpful** or **not helpful**, and sorted by **Most Helpful**, so the most useful reviews show up first.
+
+![](/img/blog/2026-november/review-replies.webp)
+
+<MediaLegend>Reviews sorted by Most Helpful, with a response from the team</MediaLegend>
+
+Teams can also **respond** to reviews of their resources! To give an update on a bug, explain a feature or thank the reviewer, the team can reply to a review and it shows up below it. The review author is notified of the reply.
+
+![](/img/blog/2026-november/review-respond.webp)
+
+<MediaLegend>Responding to a review as the team</MediaLegend>
+
+
+### Badge Levels {/* #badge-levels */}
+
+**[Badges](https://nanos-world.com/community/badges)** now have **levels**! Profiles and badge pages show your current level, the next one and your progress towards it. Badge pages also show how many people have each level, and you can filter the earners by level.
+
+![](/img/blog/2026-november/badge-levels.webp)
+
+<MediaLegend>The levels of the Hooked badge</MediaLegend>
+
+![](/img/blog/2026-november/badge-progress.webp)
+
+<MediaLegend>My Crowd Pleaser level, and the progress to the next one</MediaLegend>
+
+We also added a bunch of new badges:
+
+- **[Hooked](https://nanos-world.com/community/badges/0cc852fa-6eb7-4db7-9797-cc75a7a4480d)**: for how many days you've played nanos world.
+- **[Pioneer](https://nanos-world.com/community/badges/9d242ab3-246f-42ee-b50c-a1b8e47efb40)**: for having access to nanos world before its release.
+- **[Feedbacker](https://nanos-world.com/community/badges/5cd8c073-e269-462c-833a-d273a3437397)**: for your ideas that got completed.
+- **[Bug Reporter](https://nanos-world.com/community/badges/500c0b12-5aad-4f51-abe9-cca7eda80b2c)**: for your bug reports that got completed.
+- **[Reviewer](https://nanos-world.com/community/badges/c82ac590-d80e-42ef-a2d1-f4623829ae5a)**: for reviewing resources.
+- **[Crowd Pleaser](https://nanos-world.com/community/badges/ec8bdff2-6620-45c1-883d-deb8770d2029)**: for the favorites on your published resources and projects.
+- **[Translator](https://nanos-world.com/community/badges/722401e9-6c53-43b0-8aef-77d222cce2a0)**: for your translations on Crowdin.
+- **[Chatterbox](https://nanos-world.com/community/badges/36f8c78b-89d0-497c-ba88-a49dd6144eb7)**: for chatting on our Discord server, if your Discord is linked to your account.
+- **[Testimonial](https://nanos-world.com/community/badges/26abc381-fed5-4357-808b-615908446fe3)**: for writing a testimonial featured on our homepage.
+- **[Docs Contributor](https://nanos-world.com/community/badges/5fbdc65f-13ba-43c1-aac7-4cacd38e7536)**: for contributing to our docs.
+- **[Community Helper](https://nanos-world.com/community/badges/e112308e-8346-4a66-b8a8-8ec96cd8c422)**: for helping the community.
+- **[Content Creator](https://nanos-world.com/community/badges/34f1753f-eacf-4d1c-95fc-ea2cbff488f4)**: for creating videos, streams or articles about nanos world.
+
+The nine **[Veteran](https://nanos-world.com/community/badges/c9e0a1b6-f162-40f0-bb18-6d38dcf2daaf)** badges were also merged into a single badge with levels.
+
+![](/img/blog/2026-november/badges.webp)
+
+<MediaLegend>The new Badges</MediaLegend>
+
+<ReferenceLink href="https://nanos-world.com/community/badges">Badges</ReferenceLink>
+
+
+### Account Connections {/* #account-connections */}
+
+Your account page got a new **[Connections](https://nanos-world.com/account/connections)** tab, with your Steam, **Discord** and **Crowdin** accounts in one place.
+
+
+#### Crowdin {/* #crowdin */}
+
+Linking your Crowdin account gives you the new **[Translator](https://nanos-world.com/community/badges/722401e9-6c53-43b0-8aef-77d222cce2a0)** badge, which levels up with your translations across all our Crowdin projects.
+
+We also opened a new Crowdin project to translate our **[Steam page and achievements](https://crowdin.com/project/nanos-world-steam)**!
+
+:::tip
+
+Want to help nanos world reach more players in your language? Join us on **[Crowdin](https://crowdin.com/project/nanos-world-game)**, link your account and earn your **[Translator](https://nanos-world.com/community/badges/722401e9-6c53-43b0-8aef-77d222cce2a0)** badge!
+
+:::
+
+
+#### Discord {/* #discord */}
+
+Linking your Discord account gives you the new **[Chatterbox](https://nanos-world.com/community/badges/36f8c78b-89d0-497c-ba88-a49dd6144eb7)** badge, which levels up with your messages on our **[Discord](https://discord.gg/nanos-world)** server, from 50 up to 10,000 messages. It is updated once a day, and right after you link your account.
+
+
+### Write a Testimonial {/* #write-a-testimonial */}
+
+If you are enjoying nanos world, you can now write your own **testimonial** from your [account](https://nanos-world.com/account/testimonial)! Once approved, it shows up on our homepage with your username and avatar, and you get the new **[Testimonial](https://nanos-world.com/community/badges/26abc381-fed5-4357-808b-615908446fe3)** badge. 💙
+
+![](/img/blog/2026-november/testimonials.webp)
+
+<MediaLegend>Testimonials on the homepage</MediaLegend>
+
+<ReferenceLink href="https://nanos-world.com/account/testimonial">Write a Testimonial</ReferenceLink>
+
+
+### Feedback Hub Improvements {/* #feedback-hub-improvements */}
+
+When suggesting an idea or reporting a bug on the **[Feedback Hub](https://nanos-world.com/feedback/ideas)**, **similar posts** now show up while you type the title. If one matches, you can upvote it instead of creating a duplicate!
+
+![](/img/blog/2026-november/feedback-similar.webp)
+
+<MediaLegend>Similar ideas showing up while typing</MediaLegend>
+
+The bug report form now adapts to the **type** of the bug, asking for the right details for each one: the game version and operating system for game bugs, the crash report for game crashes, the page and browser for the website, the class, function or event for the scripting API, and the endpoint for the web API.
+
+![](/img/blog/2026-november/feedback-bug-form.webp)
+
+<MediaLegend>The bug report form for a Scripting API bug</MediaLegend>
+
+Profiles also show how many of your ideas and bugs got completed, and they count towards the new **[Feedbacker](https://nanos-world.com/community/badges/5cd8c073-e269-462c-833a-d273a3437397)** and **[Bug Reporter](https://nanos-world.com/community/badges/500c0b12-5aad-4f51-abe9-cca7eda80b2c)** badges!
+
+
+### Personal Access Token Scopes {/* #personal-access-token-scopes */}
+
+**[Personal Access Tokens](https://nanos-world.com/account/pat)** now have **scopes**, so you can give each token only the access it needs! A token for your server or your CI to publish versions doesn't need to edit your profile or manage your teams anymore.
+
+![](/img/blog/2026-november/personal-access-token.webp)
+
+<MediaLegend>Creating a Personal Access Token with only the scopes it needs</MediaLegend>
+
+Every scope starts turned off, and you pick the ones you need: reading your profile or private content, publishing versions, managing store items, projects or teams, and taking part in the community. Tokens can also be renamed and have their scopes edited later.
+
+Your tokens list now also shows **when each token was last used**, so you can spot the ones you don't use anymore (and delete them), or notice a token being used when it shouldn't be.
+
+:::note
+
+Tokens created before this update keep working with all scopes. Consider replacing them with new tokens that only have the scopes they need!
+
+:::
+
+<ReferenceLink href="vault-and-store/store#access-tokens">Access Tokens</ReferenceLink>
+
+
+### Other Website Improvements {/* #other-website-improvements */}
+
+- Your profile **[biography](https://nanos-world.com/account)** now supports **Markdown**.
+- **[Support](https://nanos-world.com/support)** has a new type to report a player or a server.
+- The **[Content Guidelines](https://nanos-world.com/guidelines)** got a dedicated section about other creators' work, explaining what counts as a copy and what happens when copied content is published.
+- Emails got a new look, and review, support, feedback and team invitation emails link straight to what they are about.
+- Markdown on the website preserves line breaks, and code blocks have a language label, a copy button and optional line numbers.
+- Lists remember your sorting and page size, and keep them in the URL so you can share them.
+- The home page shows the latest releases, and the [changelog](https://nanos-world.com/changelog) has a new timeline layout.
+- Tool **[Projects](https://nanos-world.com/community/projects)** can be marked as **paid**, and filtered by it.
+- **[Recruiting](https://nanos-world.com/community/recruiting)** positions open in a detailed view with the contact, languages and team or project.
+- **[Game Jams](https://nanos-world.com/community/game-jams)** moved to the Community area.
+
+
+## Scripting Improvements {/* #scripting-improvements */}
+
+### VOIP Customization {/* #voip-customization */}
+
+Proximity voice can now be customized per player with <MethodReference type="Class" class_name="Player" method_name="SetVOIPLocalHighPassFilter" show_class_name />, <MethodReference type="Class" class_name="Player" method_name="SetVOIPLocalLowPassFilter" show_class_name />, <MethodReference type="Class" class_name="Player" method_name="SetVOIPLocalOcclusion" show_class_name /> and <MethodReference type="Class" class_name="Player" method_name="SetVOIPLocalAttenuation" show_class_name />, great for radios, walls or underwater voices! All of them have matching getters, and <MethodReference type="Class" class_name="Player" method_name="GetVOIPAmplitude" show_class_name /> returns how loud a player is talking right now, useful for voice indicators or lip-syncing.
+
+Also, proximity voice now follows the possessed pawn, while panning follows the camera.
+
+<ReferenceLink href="core-concepts/scripting/voip">VOIP</ReferenceLink>
+
+
+### Sound Customization {/* #sound-customization */}
+
+Sounds got <MethodReference type="Class" class_name="Sound" method_name="SetAttenuationShape" show_class_name /> and <MethodReference type="Class" class_name="Sound" method_name="SetOcclusion" show_class_name />, to customize how 3D sounds fade with distance and get muffled behind walls.
+
+Sound attenuation now also follows the possessed pawn, while panning follows the camera. <MethodReference type="Class" class_name="Sound" method_name="Is2D" show_class_name /> now returns the correct value, and operations that only work on 3D sounds warn when used on a 2D one.
+
+
+### Other Scripting Improvements {/* #other-scripting-improvements */}
+
+- New <MethodReference type="StaticClass" class_name="Timer" method_name="Pause" show_class_name /> and <MethodReference type="StaticClass" class_name="Timer" method_name="Resume" show_class_name /> freeze and resume the timer clock.
+- New <MethodReference type="Class" class_name="Trigger" method_name="IsOverlapping" show_class_name /> checks if an Actor is inside a Trigger.
+- New <EventReference type="Class" class_name="VehicleWheeled" event="TireFlat" /> event fires when a tire goes flat or is restored.
+- New <MethodReference type="Struct" class_name="Vector2D" method_name="Equals" show_class_name />, <MethodReference type="Struct" class_name="Vector2D" method_name="IsNearlyZero" show_class_name /> and <MethodReference type="Struct" class_name="Vector2D" method_name="IsZero" show_class_name />. Vector and Rotator comparisons now default to a `0.0001` tolerance.
+- <MethodReference type="Class" class_name="Weapon" method_name="Reload" show_class_name /> now returns whether a reload was requested.
+- <EventReference type="StaticClass" class_name="Chat" event="PlayerSubmit" /> now passes the local Player on the client.
+- Buoyancy settings use automatic damping by default and allow a higher maximum force.
+- Without `--enable_unsafe_libs`, SQLite databases are now limited to the `Server/` folder. With it, <Classes.File /> can access any path.
+- Server reconnect, restart and map change keep the password, and packages unload in reverse order so their dependencies are still there.
+
+
+### Dependencies Updated {/* #dependencies-updated */}
+
+- Updated **CEF** to v158.
+- Updated **Discord Social SDK** to v1.11.24259.
+- Updated **NVIDIA DLSS** to v8.9.0.
+- Updated **AMD FSR** to v4.1.2 and **AMD Anti-Lag** to v2.0.6.
+- Updated **Sentry** to v1.27.0.
+- Updated **Tracy** to v0.14.1.
+- Updated **cpp-httplib** to v0.67.0, **toml++** to v3.5.1, **zstd** to v1.6.0, **libzip** to v1.12.1, **SQLite** to v3.54.1 and **zlib** to v1.4.
+
+
+## Docs {/* #docs */}
+
+Besides the new **[Monetization](/docs/next/core-concepts/server-manual/monetization)**, **[Tebex](/docs/next/scripting-reference/static-classes/tebex)** and **[Optimizing for Hundreds of Players](/docs/next/core-concepts/server-manual/optimizing-hundreds-players)** pages, we expanded the **[Player Lifecycle](/docs/next/core-concepts/scripting/player-lifecycle)**, **[Profiling](/docs/next/core-concepts/scripting/profiling)** and **[Server Configuration](/docs/next/core-concepts/server-manual/server-configuration)** guides.
+
+The API reference pages also got a new layout, with definition cards, function categories and better parameter tables, and all their labels can now be translated on Crowdin.
+
+All tables layout have been improved too, with better spacing, alignment and wrapping.
+
+![](/img/blog/2026-november/api-reference-card.webp)
+
+<MediaLegend>The new definition card of a function in the API reference</MediaLegend>
+
+
+## Conclusion {/* #conclusion */}
+
+November was a busy month! We've got more than 15 big updates (`1.169.0` to `1.172.3`) 😅, it was all about servers: selling, queueing, banning, profiling and handling a lot more players. And also about the community, with badge levels, review replies, discussions and testimonials.
+
+The Tebex integration is a big step for nanos world: for the first time, server owners have an official and easy way to make money with what they build, without any extra work, and every sale also helps fund the development of the game!
+
+With the built-in Tracy, it was also the first time I could profile the game client the same way as the server, and it showed me a lot of things to improve when joining and running big servers. There is still a lot to do there, and I'll keep working on it.
+
+I'm already working on a lot of new features for our community and improving our modding capabilities in the next months, and I can't wait to share them with you!
+
+I always love hearing your feedback, and seeing your creations and ideas! Thank you for helping nanos world grow, and for being part of this journey. 💙
+
+If you're enjoying nanos world, don't forget to **[write a testimonial](https://nanos-world.com/account/testimonial)**, and keep sharing your creations and feedback with us on **[Discord](https://discord.gg/nanos-world)** and the **[Feedback Hub](https://nanos-world.com/feedback/ideas)**!
+
+Thank you to everyone who kept testing and reporting issues after the Playtest weekend! Also thank you to everyone supporting development through **[Ko-fi](https://ko-fi.com/gtnardy)** and translating through **[Crowdin](https://crowdin.com/project/nanos-world-game)** (now with our **[Steam page](https://crowdin.com/project/nanos-world-steam)** too). Your support helps me keep working on nanos world full-time. 💙
+
+See you in the next update! 🚀
+
+<KofiButton />
