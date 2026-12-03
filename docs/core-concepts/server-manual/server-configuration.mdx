@@ -47,11 +47,19 @@ How your server presents (and announces) itself.
 | **`name`** | `string` | `"nanos world server"` | Name of the Server, as displayed in the Server List |
 | **`description`** | `string` | `""` | Description of the Server. **Clamped to 200 characters** |
 | **`language`** | `string` | `"global"` | Country code (e.g. `br`, `us`, `de`) used to display a country flag in the server list |
+| **`announce`** | `boolean` | `true` | Whether to announce the server in the Server List. A non-announced server is still joinable through Direct Connect |
+
+
+#### `[network]` {/* #network */}
+
+How players connect to your server. Older files had these settings in `[discover]`, the server moves them here when it rewrites the file.
+
+| Setting | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
 | **`ip`** | `string` | `"0.0.0.0"` | Address the server binds to, for both the game socket and the built-in HTTP Server. We recommend leaving it `0.0.0.0`, which binds to every interface, on both IPv4 and IPv6 (IPv4 only if the machine has no IPv6). A specific IP binds only to that address |
 | **`port`** | `integer` | `7777` | Server main Port, used for both game traffic (UDP) and the built-in HTTP Server (TCP). Range `1024` - `65535` |
 | **`query_port`** | `integer` | `7778` | Server query Port (UDP), used by the Server List and by query tools. Range `1024` - `65535`, and **must be different from `port`** |
-| **`announce`** | `boolean` | `true` | Whether to announce the server in the Server List. A non-announced server is still joinable through Direct Connect |
-| **`dedicated_server`** | `boolean` | `true` | `true` runs a **Dedicated Server**: requires port forwarding and gives the fastest connection.<br/><br/>`false` runs it as **P2P**, which hands out a fake IP for players to connect through Steam Datagram Relay, no port forwarding needed, but higher latency, and the send rate is capped at `1024` KB/s by the relay service regardless of `max_send_rate` |
+| **`steam_relay`** | `boolean` | `false` | `false` accepts players with a **direct connection** on `ip`:`port`: requires port forwarding and gives the fastest connection.<br/><br/>`true` accepts them through **Steam Relay** (Steam Datagram Relay), which hands out a fake IP for players to connect to: no port forwarding needed, but higher latency, the send rate is capped at `1024` KB/s by the relay service regardless of `max_send_rate`, and there is no Server Logo nor HTTP downloads and Loading Screen.<br/><br/>Replaces `dedicated_server` (its opposite), which older files get converted from |
 
 
 #### `[general]` {/* #general */}
@@ -61,8 +69,6 @@ How your server presents (and announces) itself.
 | **`max_players`** | `integer` | `64` | Max amount of players allowed to join. Range `1` - `999` |
 | **`max_held_connections`** | `integer` | `0` | Extra connections accepted when the server is full, so they can wait in the loading screen while a script holds them (e.g. a queue, see [Holding a Connection](/core-concepts/scripting/player-lifecycle.mdx#holding-a-connection)). They don't count as players and only join when the script releases them. `0` refuses new players when full. Range `0` - `999` |
 | **`password`** | `string` | `""` | Password required to connect. Leave it blank for no password required |
-| **`token`** | `string` | `""` | Server authentication token, used to authorize [Vault](/vault-and-store/vault.mdx) downloads, through the [CLI](/core-concepts/server-manual/command-line-interface.mdx), through `--vault_download`, and when fetching Packages/Assets you own |
-| **`tebex_secret`** | `string` | `""` | Secret key of your <StaticClasses.Tebex /> store (Tebex panel, Game Servers), to sell packages in game. Leave it blank to disable. Keep it private |
 
 
 #### `[game]` {/* #game */}
@@ -76,18 +82,14 @@ How your server presents (and announces) itself.
 | **`loading_screen`** | `string` | `""` | [loading-screen](/core-concepts/packages/loading-screen.mdx) package to load, you can only load one loading-screen at once |
 
 
-#### `[custom_settings]` {/* #custom-settings-section */}
+#### `[vault]` {/* #vault */}
 
-A free-form table of your own values, made available to every Package through <MethodReference type="StaticClass" class_name="Server" method_name="GetCustomSettings" show_class_name />. Values can be strings, integers, floats or booleans.
+What the server downloads from the [Vault](/vault-and-store/vault.mdx) when it starts, the same as `--vault_download` and `--vault_full_assets` (which win over these when passed). See [Vault Downloads](#vault-downloads).
 
-```toml
-[custom_settings]
-    max_props = 1000
-    enable_pvp = true
-    welcome_message = "have fun!"
-```
-
-game-modes can declare which Custom Settings they accept, so they show up in the New Game screen, see [Custom Settings](/core-concepts/packages/packages-guide.mdx#custom-settings). The whole table can also be passed on the command line with `--custom_settings "max_props = 1000, enable_pvp = true"`.
+| Setting | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| **`download`** | `string` | `"missing"` | `"none"` downloads nothing extra, `"missing"` downloads the Packages and Maps that are not installed, `"update"` also updates the installed Packages, Maps and Asset Packs that are outdated. Missing Asset Packs are always loaded from the Vault, lean or fully (see `full_assets`) |
+| **`full_assets`** | `boolean` | `false` | Downloads missing Asset Packs fully instead of lean |
 
 
 #### `[debug]` {/* #debug */}
@@ -105,10 +107,34 @@ game-modes can declare which Custom Settings they accept, so they show up in the
 | :--- | :--- | :--- | :--- |
 | **`max_tick_rate`** | `integer` | `30` | Server Tick in Hz, how many times per second the server loop runs. Range `15` - `120`. Everything (network receive/send, Lua events, timers, etc) happens inside this loop, so a higher value is more responsive but multiplies CPU usage. `30` Hz means the server has `33ms` to do all its work per tick, **we recommend leaving it `30`** |
 | **`max_sync_rate`** | `integer` | `30` | Max actors sync rate in Hz, how often actors location/rotation/velocity are synchronized. Range `1` - `30`, and naturally limited by `max_tick_rate`. This value is also sent to the clients, so they sync back at the same rate. Lowering it is the cheapest way to cut bandwidth on servers with many moving actors, at the cost of less precise movement |
-| **`max_send_rate`** | `integer` | `2048` | Max network send rate **per client**, in KB/s. Range `128` - `16384`. Recommended setting to the lowest value that still fits your traffic, higher rates may negatively impact the server performance when having players with bad connections. P2P servers are capped to `1024` KB/s by Steam Datagram Relay. Can be changed at runtime with the [`max_send_rate`](#built-in-commands) console command |
-| **`max_file_transfer_rate`** | `integer` | `2048` | Max file transfer rate **per client**, in KB/s, how fast Packages and Assets files are pushed to a connecting player. Range `128` - `max_send_rate`; anything above `max_send_rate` is clamped down to it. Lower it to keep downloads from starving the gameplay traffic of players already in game. Files of `1 MB` and up are downloaded through HTTP instead (on Dedicated Servers), which `max_http_transfer_rate` limits |
-| **`max_http_transfer_rate`** | `integer` | `0` | Max HTTP file transfer rate **for all players together**, in KB/s. `0` is unlimited, otherwise `128` - `1048576`. On Dedicated Servers, players download files of `1 MB` and up (their default, which they can change in their advanced settings) from the server's HTTP port, which is faster for large Asset Packs; if that fails, they download them through the game connection instead, limited by `max_file_transfer_rate`. Set it below your upload bandwidth to keep large downloads from making the game lag for the players already in it |
+| **`max_send_rate`** | `integer` | `2048` | Max network send rate **per client**, in KB/s. Range `128` - `16384`. Recommended setting to the lowest value that still fits your traffic, higher rates may negatively impact the server performance when having players with bad connections. Servers with `steam_relay = true` are capped to `1024` KB/s by Steam Datagram Relay. Can be changed at runtime with the [`max_send_rate`](#built-in-commands) console command |
+| **`max_file_transfer_rate`** | `integer` | `2048` | Max file transfer rate **per client**, in KB/s, how fast Packages and Assets files are pushed to a connecting player. Range `128` - `max_send_rate`; anything above `max_send_rate` is clamped down to it. Lower it to keep downloads from starving the gameplay traffic of players already in game. Files of `1 MB` and up are downloaded through HTTP instead (with `steam_relay = false`), which `max_http_transfer_rate` limits |
+| **`max_http_transfer_rate`** | `integer` | `0` | Max HTTP file transfer rate **for all players together**, in KB/s. `0` is unlimited, otherwise `128` - `1048576`. With `steam_relay = false`, players download files of `1 MB` and up (their default, which they can change in their advanced settings) from the server's HTTP port, which is faster for large Asset Packs; if that fails, they download them through the game connection instead, limited by `max_file_transfer_rate`. Set it below your upload bandwidth to keep large downloads from making the game lag for the players already in it |
 | **`distance_optimization`** | `integer` | `4` | Reduces synchronization of actors that are far away from each player. `0` disables it, `4` is a good middle term, `9` is the most aggressive. See [Distance Optimization](#distance-optimization) below |
+
+
+#### `[secrets]` {/* #secrets */}
+
+Values that give access to your accounts. **Never share them**: keep this section out of screenshots and support requests. Older files had `token` and `tebex_secret` in `[general]`, the server moves them here when it rewrites the file.
+
+| Setting | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| **`token`** | `string` | `""` | Your account [Access Token](/vault-and-store/store.mdx#access-tokens), generated at [nanos-world.com/account/pat](https://nanos-world.com/account/pat). Used to authorize [Vault](/vault-and-store/vault.mdx) downloads, through the [CLI](/core-concepts/server-manual/command-line-interface.mdx), through `[vault]` and `--vault_download`, and when fetching Packages/Assets you own |
+| **`tebex_secret`** | `string` | `""` | Secret key of your <StaticClasses.Tebex /> store (Tebex panel, Game Servers), to sell packages in game. See [Monetization](/core-concepts/server-manual/monetization.mdx). Leave it blank to disable |
+
+
+#### `[custom_settings]` {/* #custom-settings-section */}
+
+A free-form table of your own values, made available to every Package through <MethodReference type="StaticClass" class_name="Server" method_name="GetCustomSettings" show_class_name />. Values can be strings, integers, floats or booleans.
+
+```toml
+[custom_settings]
+    max_props = 1000
+    enable_pvp = true
+    welcome_message = "have fun!"
+```
+
+game-modes can declare which Custom Settings they accept, so they show up in the New Game screen, see [Custom Settings](/core-concepts/packages/packages-guide.mdx#custom-settings). The whole table can also be passed on the command line with `--custom_settings "max_props = 1000, enable_pvp = true"`.
 
 
 ### Compression {/* #compression */}
@@ -205,7 +231,7 @@ You can pass a WebP or JPG image URL to `--logo` parameter to download and use a
 
 :::note
 
-Server Logo feature is only available for for Dedicated Servers.
+Server Logo feature is only available with a direct connection (`steam_relay = false`).
 
 :::
 
@@ -282,13 +308,13 @@ It is possible to override the Server Configuration with Command Line Parameters
 | **`--tebex_secret`** | string | Secret key of your <StaticClasses.Tebex /> store |
 | **`--max_players`** | 1-999 | Max allowed players |
 | **`--max_held_connections`** | 0-999 | Extra connections that can wait held by a script when the server is full |
-| **`--dedicated_server`** | `true` or `false` (`1` or `0` also work) | If to start as a Dedicated Server or P2P |
+| **`--steam_relay`** | `true` or `false` (`1` or `0` also work) | If to accept players through Steam Relay instead of a direct connection (replaces `--dedicated_server`, its opposite, which still works) |
 | **`--async_log`** | `true` or `false` (`1` or `0` also work) | If to use async or sync logs (async provides better performance)<br/><br/>Default is <code>true</code> |
 | **`--log_level`** | 1, 2 or 3 | If to use Normal <code>1</code>, Debug <code>2</code> or Verbose <code>3</code> logs |
 | **`--custom_settings`** | toml string | A list of [Custom Settings](/core-concepts/packages/packages-guide.mdx#custom-settings) to be passed to scripting in toml format |
 | **`--save`** | *flag* | If to save the passed parameters in Config.toml |
 | **`--profiling`** | *flag* | Enables Performance Profiling Logs for debugging |
-| **`--vault_download`** | `missing` or `update` | Downloads content from the Vault when the server starts<br/><br/><code>missing</code> downloads the Packages, Maps and Asset Packs that are not installed, <code>update</code> also updates the installed ones that are outdated. When omitted, nothing is downloaded<br/><br/>See [Vault Downloads](#vault-downloads) |
+| **`--vault_download`** | `none`, `missing` or `update` | What to download from the Vault when the server starts<br/><br/><code>none</code> downloads nothing extra, <code>missing</code> downloads the Packages and Maps that are not installed, <code>update</code> also updates the installed ones that are outdated. When omitted, `download` from [`[vault]`](#vault) is used (`missing` by default)<br/><br/>See [Vault Downloads](#vault-downloads) |
 | **`--vault_full_assets`** | *flag* | Downloads missing Asset Packs fully instead of lean<br/><br/>See [Vault Downloads](#vault-downloads) |
 | **`--log_show_thread`** | *flag* | Shows the current running thread of each outputted log |
 | **`--max_tick_rate`** | 15-120 | Sets the server max tick rate in Hz (ticks per second) |
@@ -317,7 +343,7 @@ The [Tracy Profiler](/core-concepts/scripting/profiling.mdx#tracy-profiler) inte
 
 ### Vault Downloads {/* #vault-downloads */}
 
-With `--vault_download missing`, the server downloads from the [Vault](/vault-and-store/vault.mdx) every Package, Map and Asset Pack it needs that is not installed. With `--vault_download update`, it also updates the installed ones that are outdated.
+By default (`download = "missing"` in [`[vault]`](#vault)), the server downloads from the [Vault](/vault-and-store/vault.mdx) every Package, Map and Asset Pack it needs that is not installed. With `"update"`, it also updates the installed ones that are outdated, and with `"none"` it only loads what is already installed (missing Asset Packs are still loaded lean). `--vault_download` overrides it for one run.
 
 By default, a missing Asset Pack is loaded **lean**: the server only downloads its `Assets.toml`, always from the latest Vault version, and the clients download the Asset Pack itself from the Vault when joining. Pass `--vault_full_assets` to download the whole Asset Pack to the server instead.
 
