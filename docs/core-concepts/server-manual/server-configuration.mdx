@@ -59,7 +59,7 @@ How players connect to your server. Older files had these settings in `[discover
 | **`ip`** | `string` | `"0.0.0.0"` | Address the server binds to, for both the game socket and the built-in HTTP Server. We recommend leaving it `0.0.0.0`, which binds to every interface, on both IPv4 and IPv6 (IPv4 only if the machine has no IPv6). A specific IP binds only to that address |
 | **`port`** | `integer` | `7777` | Server main Port, used for both game traffic (UDP) and the built-in HTTP Server (TCP). Range `1024` - `65535` |
 | **`query_port`** | `integer` | `7778` | Server query Port (UDP), used by the Server List and by query tools. Range `1024` - `65535`, and **must be different from `port`** |
-| **`steam_relay`** | `boolean` | `false` | `false` accepts players with a **direct connection** on `ip`:`port`: requires port forwarding and gives the fastest connection.<br/><br/>`true` accepts them through **Steam Relay** (Steam Datagram Relay), which hands out a fake IP for players to connect to: no port forwarding needed, but higher latency, the send rate is capped at `1024` KB/s by the relay service regardless of `max_send_rate`, and there is no Server Logo nor HTTP downloads and Loading Screen.<br/><br/>Replaces `dedicated_server` (its opposite), which older files get converted from |
+| **`steam_relay`** | `boolean` | `false` | `false` accepts players with a **direct connection** on `ip`:`port`: requires port forwarding and gives the fastest connection.<br/><br/>`true` accepts them through **Steam Relay** (Steam Datagram Relay), which hands out a fake IP for players to connect to: no port forwarding needed, but higher latency, the send rate is capped at `1024` KB/s by the relay service regardless of `max_send_rate`, and there is no Server Logo nor HTTP downloads and Loading Screen |
 
 
 #### `[general]` {/* #general */}
@@ -308,7 +308,7 @@ It is possible to override the Server Configuration with Command Line Parameters
 | **`--tebex_secret`** | string | Secret key of your <StaticClasses.Tebex /> store |
 | **`--max_players`** | 1-999 | Max allowed players |
 | **`--max_held_connections`** | 0-999 | Extra connections that can wait held by a script when the server is full |
-| **`--steam_relay`** | `true` or `false` (`1` or `0` also work) | If to accept players through Steam Relay instead of a direct connection (replaces `--dedicated_server`, its opposite, which still works) |
+| **`--steam_relay`** | `true` or `false` (`1` or `0` also work) | If to accept players through Steam Relay instead of a direct connection |
 | **`--async_log`** | `true` or `false` (`1` or `0` also work) | If to use async or sync logs (async provides better performance)<br/><br/>Default is <code>true</code> |
 | **`--log_level`** | 1, 2 or 3 | If to use Normal <code>1</code>, Debug <code>2</code> or Verbose <code>3</code> logs |
 | **`--custom_settings`** | toml string | A list of [Custom Settings](/core-concepts/packages/packages-guide.mdx#custom-settings) to be passed to scripting in toml format |
