@@ -193,7 +193,7 @@ Our **Entities Network Stats Information** profiling now shows how many entities
 We've changed the behavior of <EventReference type="Class" class_name="Player" event="VOIP" /> and <EventReference type="Class" class_name="Weapon" event="Fire" /> events. They now trigger on the client first. This allows for better handling of the client-side actions triggering those events, allowing listening to those calls before they are sent to the server.
 
 
-### New `max_send_rate` Setting {/* #new-max_send_rate-setting */}
+### New `max_send_rate` Setting {/* #new-max-send-rate-setting */}
 
 We added a new `Config.toml` setting: [`max_send_rate`](/docs/next/core-concepts/server-manual/server-configuration#settings-detailed). This allows server owners to control the **maximum network bandwidth** per connected player, effectively limiting download speeds if necessary.
 

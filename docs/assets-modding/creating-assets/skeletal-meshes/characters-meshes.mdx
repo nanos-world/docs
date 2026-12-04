@@ -14,7 +14,7 @@ nanos world Characters use Unreal’s Default Mannequin Skeleton. So any Skeleta
 
 ## Tips for integrating Skeletal Meshes with nanos world Character {/* #tips-for-integrating-skeletal-meshes-with-nanos-world-character */}
 
-### 1. Use nanos world Skeleton SKEL_Mannequin {/* #1-use-nanos-world-skeleton-skel_mannequin */}
+### 1. Use nanos world Skeleton SKEL_Mannequin {/* #1-use-nanos-world-skeleton-skel-mannequin */}
 
 It’s of paramount importance to convert all **Skeleton** references to use nanos world **Skeleton** instead, if the Skeletal Mesh you imported is 100% equal to UE4’s Mannequin Skeleton, this conversion won’t be even noticed, but if the Skeleton of the Skeletal Mesh you are importing have more bones or is different, it won’t work! You can try remake/modify it in a 3D software like Blender and make it equal to UE4’s Mannequin.
 
@@ -32,12 +32,12 @@ For that, just right click on your **Skeletal Mesh** ➡ Skeleton ➡ Assign Ske
 ![Right click on your mesh and select to assign a Skeleton](/img/docs/character-meshes-01.webp)
 
 
-#### Selecting SKEL_Mannequin and pressing Accept to convert {/* #selecting-skel_mannequin-and-pressing-accept-to-convert */}
+#### Selecting SKEL_Mannequin and pressing Accept to convert {/* #selecting-skel-mannequin-and-pressing-accept-to-convert */}
 
 ![Selecting SKEL_Mannequin and pressing Accept to convert](/img/docs/character-meshes-02.webp)
 
 
-### 2. Use nanos world Physics Assets PHYS_Mannequin {/* #2-use-nanos-world-physics-assets-phys_mannequin */}
+### 2. Use nanos world Physics Assets PHYS_Mannequin {/* #2-use-nanos-world-physics-assets-phys-mannequin */}
 
 Besides converting your mesh to use nanos world **Skeleton**, it is also needed that you set your mesh to use the nanos world **Physics Assets**.
 
@@ -97,7 +97,7 @@ You can now notice that there is a new folder `Content/SCK_Casual01/` in the ADK
 And you can find it’s Skeletal Meshes inside `Content/SCK_Casual01/Models/Premade_Characters/`:
 
 
-#### Opened Premade_Characters folder {/* #opened-premade_characters-folder */}
+#### Opened Premade_Characters folder {/* #opened-premade-characters-folder */}
 
 ![Opened Premade_Characters folder](/img/docs/character-meshes-08.webp)
 
@@ -107,7 +107,7 @@ And you can find it’s Skeletal Meshes inside `Content/SCK_Casual01/Models/Prem
 For this example, let’s import the Skeletal Mesh `MESH_PC_00` to nanos world and use it as our Character’s Mesh:
 
 
-#### Opened MESH_PC_00 {/* #opened-mesh_pc_00 */}
+#### Opened MESH_PC_00 {/* #opened-mesh-pc-00 */}
 
 ![Opened MESH_PC_00](/img/docs/character-meshes-09.webp)
 
@@ -121,7 +121,7 @@ If you want, you don’t need to do this and instead you can generate an Asset P
 
 To do so, just drag-n-drop `MESH_PC_00` into your `AssetPack/` folder and select _Advanced Copy Here_, this will copy all files and all dependencies in there, i.e. only the real needed ones:
 
-#### Right clicked MESH_PC_00 and Advancing Copying into MyAssetPack/ folder {/* #right-clicked-mesh_pc_00-and-advancing-copying-into-myassetpack-folder */}
+#### Right clicked MESH_PC_00 and Advancing Copying into MyAssetPack/ folder {/* #right-clicked-mesh-pc-00-and-advancing-copying-into-myassetpack-folder */}
 
 ![Right clicked MESH_PC_00 and Advancing Copying into MyAssetPack/ folder](/img/docs/character-meshes-10.webp)
 

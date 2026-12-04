@@ -50,17 +50,17 @@ For more information regarding how each Parameter affects the final visual, plea
 :::
 
 
-### **`M_Default_Masked_Lit`** {/* #m_default_masked_lit */}
+### **`M_Default_Masked_Lit`** {/* #m-default-masked-lit */}
 
 **Masked** and **Lit** Material.
 
 
-### **`M_Default_Masked_Lit_WorldAligned`** {/* #m_default_masked_lit_worldaligned */}
+### **`M_Default_Masked_Lit_WorldAligned`** {/* #m-default-masked-lit-worldaligned */}
 
 **Masked** and **Lit** Material, with `WorldAlignedTexture` node, scaled with `TextureSize` scalar parameter.
 
 
-### **`M_Default_Opaque_Lit_Triplanar`** {/* #m_default_opaque_lit_triplanar */}
+### **`M_Default_Opaque_Lit_Triplanar`** {/* #m-default-opaque-lit-triplanar */}
 
 **Opaque** and **Lit** Material which projects **Texture** and **Normal** from the three axes of the object itself, so it fits any mesh regardless of its UVs. Unlike `M_Default_Masked_Lit_WorldAligned`, the texture sticks to the object when it moves or rotates, and keeps the same size when the object is scaled. Besides the default parameters (no `Opacity`), it provides:
 
@@ -74,39 +74,39 @@ For more information regarding how each Parameter affects the final visual, plea
 All the [Surface Materials](#surface-materials) are made from it.
 
 
-### **`M_Default_Masked_Unlit`** {/* #m_default_masked_unlit */}
+### **`M_Default_Masked_Unlit`** {/* #m-default-masked-unlit */}
 
 **Masked** and **Unlit** Material.
 
 
-### **`M_Default_Translucent_Lit`** {/* #m_default_translucent_lit */}
+### **`M_Default_Translucent_Lit`** {/* #m-default-translucent-lit */}
 
 **Translucent** and **Lit** Material.
 
 
-### **`M_Default_Translucent_Lit_Depth`** {/* #m_default_translucent_lit_depth */}
+### **`M_Default_Translucent_Lit_Depth`** {/* #m-default-translucent-lit-depth */}
 
 **Translucent**, **Lit** with `Disable Depth Test` enabled. Is the same as Translucent but will be always visible in the screen, even behind walls or other objects.
 
 
-### **`M_Default_Translucent_Lit_Decal`** {/* #m_default_translucent_lit_decal */}
+### **`M_Default_Translucent_Lit_Decal`** {/* #m-default-translucent-lit-decal */}
 
 **Translucent**, **Lit** with `Deferred Decal` Material Domain, to be used in <Classes.Decal />.
 
 
-### **`M_Default_Translucent_Unlit`** {/* #m_default_translucent_unlit */}
+### **`M_Default_Translucent_Unlit`** {/* #m-default-translucent-unlit */}
 
 **Translucent** and **Unlit** Material.
 
 
-### **`M_Default_Translucent_Unlit_Depth`** {/* #m_default_translucent_unlit_depth */}
+### **`M_Default_Translucent_Unlit_Depth`** {/* #m-default-translucent-unlit-depth */}
 
 **Translucent**, **Unlit** with `Disable Depth Test` enabled. Is the same as Translucent but will be always visible in the screen, even behind walls or other objects.
 
 
 ## Surface Materials {/* #surface-materials */}
 
-Ready to use surfaces (wood, brick, concrete, metals...) made from [`M_Default_Opaque_Lit_Triplanar`](#m_default_opaque_lit_triplanar), so they look right on any mesh. Each one also carries a fitting [Physical Material](#physical-materials), so footsteps and impacts sound like the surface. You can still tweak them with the parameters above, e.g. `SetMaterialColorParameter("Tint", Color.RED)` to tint a wood.
+Ready to use surfaces (wood, brick, concrete, metals...) made from [`M_Default_Opaque_Lit_Triplanar`](#m-default-opaque-lit-triplanar), so they look right on any mesh. Each one also carries a fitting [Physical Material](#physical-materials), so footsteps and impacts sound like the surface. You can still tweak them with the parameters above, e.g. `SetMaterialColorParameter("Tint", Color.RED)` to tint a wood.
 
 ```lua
 my_prop:SetMaterial("nanos-world::MI_Surface_WoodPlanks")
@@ -140,12 +140,12 @@ my_prop:SetMaterial("nanos-world::MI_Surface_WoodPlanks")
 
 ## Special Utils Materials {/* #special-utils-materials */}
 
-### **`M_Noise`** {/* #m_noise */}
+### **`M_Noise`** {/* #m-noise */}
 
 **Opaque**, **Lit** with a `Noise` node to produce a noise effect. Also provides `Speed` (Vector) and `Scale` (Scalar) parameters.
 
 
-### **`M_Wireframe`** {/* #m_wireframe */}
+### **`M_Wireframe`** {/* #m-wireframe */}
 
 **Translucent**, **Lit** with `Wireframe` enabled, meaning it renders objects as Wireframe.
 
