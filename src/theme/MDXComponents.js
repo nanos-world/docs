@@ -6,9 +6,20 @@ import { HeaderDeclaration, ConstructorDeclaration, FunctionsDeclaration, Static
 import { Classes, Structs, BasicType, AuthorityType, UtilityClasses, ReferenceLink, Enums, CardLink, AssetPath, NativeType, StaticClasses } from '@site/src/components/_nanos';
 import { VideoExternal, ImageExternal, ComparisonSlider, KofiButton, SteamWidget, YouTubeEmbed, MediaLegend, MediaGallery, ImageDarkLight, XPost } from '@site/src/components/Utils';
 
+// Markdown tables fill the content width and scroll sideways when they do not fit
+function MarkdownTable(props) {
+	return (
+		<div className="markdown-table">
+			<table {...props} />
+		</div>
+	);
+}
+
 export default {
 	// Re-use the default mapping
 	...MDXComponents,
+
+	table: MarkdownTable,
 
 	// Define custom elements
 	HeaderDeclaration,

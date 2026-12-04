@@ -288,6 +288,18 @@ table {
 	overflow-x: auto;
 }
 
+/* Markdown tables: the wrapper scrolls, so the table itself can fill the width */
+.markdown-table {
+	overflow-x: auto;
+	margin-bottom: 2rem;
+}
+
+.markdown-table > table {
+	display: table;
+	width: 100%;
+	margin-bottom: 0;
+}
+
 .table-wrapper table {
 	width: 100%;
 }
