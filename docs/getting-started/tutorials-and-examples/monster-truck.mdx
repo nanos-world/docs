@@ -26,7 +26,7 @@ local vehicle = VehicleWheeled(
     "nanos-world::A_Vehicle_Door",      -- vehicle_door_sound
     true,                               -- auto_start_engine
     "",                                 -- custom_animation_blueprint
-    SpawnMode.AfterConstructor          -- spawn_mode: waits for FinishSpawn() before sending it to clients
+    SpawnMode.Manual                    -- spawn_mode: waits for FinishSpawn() before sending it to clients
 )
 
 -- Configures the engine max torque, the steering wheel position and the headlights position

@@ -5,12 +5,9 @@ sidebar_position: 0
 tags: [scripting]
 ---
 
-
-import { Classes, StaticClasses } from '@site/src/components/_nanos';
-
 All you need to know about Classes
 
-All entities in nanos world are represented by a Class. In Lua, classes are represented by [tables](/scripting-reference/glossary/basic-types.mdx#table). That means that every interaction with entities (Players, Characters, Props, etc) are made with Classes/tables methods following an [OOP \(Object-oriented programming](https://en.wikipedia.org/wiki/Object-oriented_programming) pattern\). In this page we will explain more about that.
+All entities in nanos world are represented by a Class. In Lua, classes are represented by [tables](/scripting-reference/glossary/basic-types.mdx#table). That means that every interaction with entities (Players, Characters, Props, etc) is made with Classes/tables methods following an [OOP (Object-oriented programming)](https://en.wikipedia.org/wiki/Object-oriented_programming) pattern. In this page we will explain more about that.
 
 :::tip
 
@@ -52,6 +49,12 @@ The <Classes.Actor /> is the base of all Classes which exist in the world, and c
 
 :::
 
+:::tip
+
+You can also create your own Classes on top of the existing ones with [Inheriting Classes](/core-concepts/scripting/inheriting-classes.mdx), or add new methods to the existing ones with [Extending Classes](/core-concepts/scripting/extending-classes.mdx).
+
+:::
+
 
 ### Spawning Entities {/* #spawning-entities */}
 
@@ -63,7 +66,7 @@ local my_character = Character(Vector(0, 0, 100), Rotator(), "nanos-world::SK_Ma
 
 :::tip
 
-Each Class will contain it's own **Constructor**, **Properties**, **Methods** and **Events**.
+Each Class will contain its own **Constructor**, **Properties**, **Methods** and **Events**.
 
 Check all Classes that nanos world provides in the sidebar **SCRIPTING REFERENCE -> Classes** item.
 
@@ -72,6 +75,53 @@ Check all Classes that nanos world provides in the sidebar **SCRIPTING REFERENCE
 :::info
 
 Keep in mind that some Classes can only be spawned in the **Server**, others can only be spawned in the **Client**.
+
+:::
+
+
+#### Deferring the Spawn {/* #deferring-the-spawn */}
+
+By default, an Entity is sent to the clients as soon as its Constructor is called, and every method you call after that (like `SetScale` or `SetValue`) is sent as a separate network update. When you configure an Entity right after spawning it, you can defer its spawn instead: all the configuration is applied first and the Entity is sent to the clients only once, already in its final state, saving network and performance.
+
+For that, all Entity Constructors have a last `spawn_mode` parameter, which accepts a <Enums>SpawnMode</Enums>:
+
+| Spawn Mode | When the Entity finishes spawning |
+| :--- | :--- |
+| `SpawnMode.Immediate` | Right away, inside the Constructor (default) |
+| `SpawnMode.Manual` | When you call <MethodReference type="Class" class_name="Entity" method_name="FinishSpawn" /> |
+| `SpawnMode.AfterConstructor` | When the Constructor of an [Inherited Class](/core-concepts/scripting/inheriting-classes.mdx) returns, otherwise it behaves like `SpawnMode.Manual` |
+
+Use `SpawnMode.Manual` when spawning an Entity directly, and call <MethodReference type="Class" class_name="Entity" method_name="FinishSpawn" /> after configuring it:
+
+```lua title="Server/Index.lua" showLineNumbers
+-- Spawns a Prop deferred, it is not sent to the clients yet
+local prop = Prop(Vector(0, 0, 100), Rotator(), "nanos-world::SM_Cube", CollisionType.Normal, true, GrabMode.Auto, CCDMode.Auto, SpawnMode.Manual)
+
+-- Configures it, nothing is sent to the clients yet
+prop:SetScale(Vector(2, 2, 2))
+prop:SetValue("Health", 100, true)
+
+-- Sends it to the clients, already fully configured
+prop:FinishSpawn()
+```
+
+Use `SpawnMode.AfterConstructor` inside the Constructor of an [Inherited Class](/core-concepts/scripting/inheriting-classes.mdx), so everything configured after `self.Super:Constructor()` is sent together, and the spawn finishes by itself when your Constructor returns:
+
+```lua title="Server/Index.lua" showLineNumbers
+MyCube = Prop.Inherit("MyCube")
+
+function MyCube:Constructor(location, rotation)
+    self.Super:Constructor(location, rotation, "nanos-world::SM_Cube", CollisionType.Normal, true, GrabMode.Auto, CCDMode.Auto, SpawnMode.AfterConstructor)
+
+    -- Sent to the clients together with the spawn, no need to call FinishSpawn()
+    self:SetScale(Vector(2, 2, 2))
+    self:SetMaterialColorParameter("Tint", Color.RED)
+end
+```
+
+:::caution
+
+An Entity spawned with `SpawnMode.Manual` is never sent to the clients until you call <MethodReference type="Class" class_name="Entity" method_name="FinishSpawn" />, and its <EventReference type="Class" class_name="Entity" event="Spawn" /> event is only triggered then. Use <MethodReference type="Class" class_name="Entity" method_name="IsSpawned" /> to check if an Entity finished spawning, and <MethodReference type="Class" class_name="Entity" method_name="SetSpawnMode" /> to change the mode from inside an Inherited Class Constructor.
 
 :::
 
@@ -95,7 +145,7 @@ Destroying an Entity will trigger the event <EventReference type="Class" class_n
 
 ## Static Classes {/* #static-classes */}
 
-Static Classes in nanos world are Classes which you cannot Spawn. Instead you can use it's methods directly with `.`.
+Static Classes in nanos world are Classes which you cannot Spawn. Instead you can use its methods directly with `.`.
 
 For example, if you want to interact with Sun/Sky/Weather, you will need the <StaticClasses.Sky /> Static Class:
 
