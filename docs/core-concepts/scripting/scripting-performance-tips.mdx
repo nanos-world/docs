@@ -1,0 +1,259 @@
+---
+title: Scripting Performance Tips
+description: Tips to make your scripts faster, after the profiler shows where the time goes
+tags: [scripting, optimization]
+sidebar_position: 20
+---
+
+
+Tips to make your scripts faster, after the profiler shows where the time goes.
+
+Measure first: most code is never a bottleneck, and optimizing it only makes it harder to read. Once [Tracy or the native profiling](/core-concepts/scripting/profiling.mdx) points to a slow callback, these tips usually help, especially in code that runs every Tick or in loops over many entities.
+
+Often the slow part is not the Lua itself, but what it calls: a call into the engine, a remote event sent over the network or a database query can cost far more than hundreds of lines of plain Lua. Look at those first, before rewriting loops and math.
+
+:::tip
+
+Readable code is often worth more than a small gain. Code that is easy to understand is easier to fix, extend and optimize later, so when a change makes it harder to read and the profiler shows no real difference, keep the simpler version.
+
+:::
+
+
+## Scripting API {/* #scripting-api */}
+
+How to call the engine and send data over the network less often. This is usually where most of the time goes.
+
+
+### Cache API Results {/* #cache-api-results */}
+
+Calling a scripting method goes from Lua to the engine and back, which costs much more than plain Lua code. When you need the same value more than once in a callback, get it once and keep it in a local:
+
+```lua
+-- Slow: asks the engine for the same location twice
+if character:GetLocation():Distance(target) < 500 then
+	SpawnEffect(character:GetLocation())
+end
+
+-- Fast: asks once
+local location = character:GetLocation()
+if location:Distance(target) < 500 then
+	SpawnEffect(location)
+end
+```
+
+Keep these values only for the callback that asked for them. A location changes every frame, and an entity kept for later may have been destroyed in the meantime, so check it with <MethodReference type="Class" class_name="Entity" method_name="IsValid" /> before using it again.
+
+
+### Let the Engine Search {/* #let-the-engine-search */}
+
+To find what is near a location, don't go through every entity checking its distance in Lua. <MethodReference type="StaticClass" class_name="Server" method_name="GetActorsInRadius" show_class_name /> and <MethodReference type="StaticClass" class_name="Server" method_name="GetPlayersInRadius" show_class_name /> do the search in the engine, which is much faster, and return only what is in range:
+
+```lua
+-- Slow: goes through every Character in Lua, asking each one its location
+for _, character in pairs(Character.GetPairs()) do
+	if character:GetLocation():Distance(explosion_location) < 1000 then
+		character:ApplyDamage(50)
+	end
+end
+
+-- Fast: the engine returns only the Characters in range
+for _, character in ipairs(Server.GetActorsInRadius(explosion_location, 1000, { "Character" })) do
+	character:ApplyDamage(50)
+end
+```
+
+Both also take a dimension, and `0` (the default) searches in all of them. On the client, use <MethodReference type="StaticClass" class_name="Client" method_name="GetActorsInRadius" show_class_name />.
+
+
+### Iterate with `GetPairs` {/* #iterate-with-getpairs */}
+
+<MethodReference type="Class" class_name="Entity" static_method_name="GetAll" /> creates and returns a new table with a copy of all entities of that class every time it's called. To just loop over them, use <MethodReference type="Class" class_name="Entity" static_method_name="GetPairs" />, which iterates over the entities directly without creating a copy:
+
+```lua
+Server.Subscribe("Tick", function(delta_time)
+	for _, character in pairs(Character.GetPairs()) do
+		-- ...
+	end
+end)
+```
+
+:::caution
+
+Don't destroy entities inside a <MethodReference type="Class" class_name="Entity" static_method_name="GetPairs" /> loop, as the list changes size while iterating. Loop over <MethodReference type="Class" class_name="Entity" static_method_name="GetAll" /> instead, which returns a copy.
+
+:::
+
+
+### Run Less Often {/* #run-less-often */}
+
+Code in `Tick` runs 30 times per second on the server, and every frame on the client. Most checks don't need that:
+
+* **Use events instead of checking every Tick**: to know when a Character dies, subscribe to <EventReference type="Class" class_name="Damageable" event="Death" /> instead of checking its health every Tick.
+* **Use a slower Timer for what doesn't need to be instant**: checking a round time, refreshing a scoreboard or looking for idle players a few times per second is usually enough.
+
+```lua
+-- Runs 30 times per second
+Server.Subscribe("Tick", function(delta_time)
+	CheckIdlePlayers()
+end)
+
+-- Runs twice per second
+Timer.SetInterval(CheckIdlePlayers, 500)
+```
+
+
+### Send Fewer Remote Events {/* #send-fewer-remote-events */}
+
+A remote event, like <MethodReference type="StaticClass" class_name="Events" method_name="CallRemote" show_class_name /> or <MethodReference type="StaticClass" class_name="Events" method_name="BroadcastRemote" show_class_name />, is serialized and sent over the network, and a broadcast is sent once for every player. That is much slower than any Lua code around it. Send one event with all the data instead of many small ones, don't send every Tick, and only send when the value changes:
+
+```lua
+-- Slow: sends 3 events, to every player, every Tick
+Server.Subscribe("Tick", function(delta_time)
+	Events.BroadcastRemote("UpdateRoundTime", round_time)
+	Events.BroadcastRemote("UpdateScoreRed", score_red)
+	Events.BroadcastRemote("UpdateScoreBlue", score_blue)
+end)
+
+-- Fast: sends 1 event, only when the score changes
+local function OnScoreChanged()
+	Events.BroadcastRemote("UpdateScore", score_red, score_blue)
+end
+```
+
+For the round time, send when the round starts and let the clients count it down themselves.
+
+Also only send to who needs it. To reach a group of players, like a team, use <MethodReference type="StaticClass" class_name="Events" method_name="CallRemotePlayers" show_class_name /> with the list, instead of calling <MethodReference type="StaticClass" class_name="Events" method_name="CallRemote" show_class_name /> for each one or broadcasting to everyone and filtering on the client:
+
+```lua
+-- Slow: one call per player
+for _, player in ipairs(red_team) do
+	Events.CallRemote("TeamMessage", player, message)
+end
+
+-- Fast: one call for the whole team
+Events.CallRemotePlayers("TeamMessage", red_team, Reliability.Reliable, message)
+```
+
+To reach the players near a location, use <MethodReference type="StaticClass" class_name="Events" method_name="BroadcastRemoteInRadius" show_class_name />. See [Remote Events](/core-concepts/server-manual/optimizing-hundreds-players.mdx#remote-events) for more ways to send less.
+
+
+## Lua {/* #lua */}
+
+How to make the Lua code itself faster.
+
+
+### Use Locals {/* #use-locals */}
+
+Local variables are faster to access than globals, which are looked up in a table every time. In hot code, keep values and functions you use often in locals:
+
+```lua
+-- Looked up once, instead of every call
+local sqrt = math.sqrt
+
+Client.Subscribe("Tick", function(delta_time)
+	for _, data in ipairs(projectiles) do
+		local speed = sqrt(data.vx * data.vx + data.vy * data.vy)
+		-- ...
+	end
+end)
+```
+
+This also applies to your own functions: declare them with `local function` when they don't need to be global.
+
+
+### Use Lookup Tables {/* #use-lookup-tables */}
+
+Searching a list goes through every item until it finds the one you want, so it gets slower as the list grows. A table indexed by a key finds it at once, no matter its size:
+
+```lua
+-- Slow: goes through the whole list
+local function IsAdmin(player)
+	for _, steam_id in ipairs(admins) do
+		if steam_id == player:GetSteamID() then
+			return true
+		end
+	end
+	return false
+end
+
+-- Fast: indexed by the Steam ID
+local admins = {
+	["76561198000000000"] = true,
+}
+
+local function IsAdmin(player)
+	return admins[player:GetSteamID()] == true
+end
+```
+
+The same applies to data you keep per entity: index it by the entity itself (`data[character]`) instead of searching for it, and remove it when the entity is destroyed or the player leaves, otherwise it grows forever.
+
+
+### Build Strings with `table.concat` {/* #build-strings-with-table-concat */}
+
+Strings in Lua can't be changed, so each `..` creates a new string and copies both sides into it. Joining many pieces in a loop copies the whole text again on every step. Collect the pieces in a table and join them once:
+
+```lua
+-- Slow: copies the whole text on every iteration
+local text = ""
+for _, player in pairs(Player.GetPairs()) do
+	text = text .. player:GetName() .. "\n"
+end
+
+-- Fast: joins everything once
+local lines = {}
+for _, player in pairs(Player.GetPairs()) do
+	table.insert(lines, player:GetName())
+end
+local text = table.concat(lines, "\n")
+```
+
+
+### Reduce, Reuse, Recycle {/* #reduce-reuse-recycle */}
+
+Every new table, closure or string has to be allocated and later cleaned up by the garbage collector. Creating them every Tick or for every entity adds up, and the collector then needs more time to clean up after them, which can show up as spikes.
+
+* **Reduce**: don't create what you don't need. Compute values that never change once, outside the loop or the Tick. This includes structs: <Structs.Vector />, <Structs.Rotator /> and <Structs.Color /> create a new table every call, so keep the fixed ones in a local outside the Tick.
+* **Reuse**: keep a table and refill it instead of creating a new one each Tick, and define functions once instead of creating a new closure inside a loop.
+* **Recycle**: cache results that are expensive to compute and asked for often, instead of computing them again every time.
+
+```lua
+-- Creates a new function for every Character, every time this runs
+for _, character in pairs(Character.GetPairs()) do
+	character:Subscribe("TakeDamage", function(self, damage)
+		-- ...
+	end)
+end
+
+-- Creates it only once, shared by all Characters
+local function OnTakeDamage(self, damage)
+	-- ...
+end
+
+for _, character in pairs(Character.GetPairs()) do
+	character:Subscribe("TakeDamage", OnTakeDamage)
+end
+```
+
+
+### Fill Tables with Constructors {/* #fill-tables-with-constructors */}
+
+Tables grow as you add items, and each time they grow Lua needs to reallocate them. Writing the values directly in the constructor creates the table with the right size at once, which matters when you create many small tables:
+
+```lua
+-- Grows the table 3 times
+local point = {}
+point[1] = x
+point[2] = y
+point[3] = z
+
+-- Created with the right size
+local point = { x, y, z }
+```
+
+
+## Further Reading {/* #further-reading */}
+
+For a deeper read on these and other tips, see the chapter written by Lua's creator (written for Lua 5.1, so a few details differ in Lua 5.4):
+
+<ReferenceLink href="https://www.lua.org/gems/sample.pdf">Lua Performance Tips</ReferenceLink>

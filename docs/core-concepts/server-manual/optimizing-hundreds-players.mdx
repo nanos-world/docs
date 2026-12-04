@@ -215,13 +215,15 @@ For assets everyone needs right away, use <MethodReference type="StaticClass" cl
 
 ## Scripts {/* #scripts */}
 
-* **Don't check everything against everything**: checking every player against every object every frame grows really fast. Use zones, class filters, cached lists and less frequent checks.
+* **Don't check everything against everything**: checking every player against every object every frame grows really fast. Use zones, class filters, cached lists and less frequent checks. To find what is near a location, let the engine search with <MethodReference type="StaticClass" class_name="Server" method_name="GetActorsInRadius" show_class_name /> and <MethodReference type="StaticClass" class_name="Server" method_name="GetPlayersInRadius" show_class_name />, see [Let the Engine Search](/core-concepts/scripting/scripting-performance-tips.mdx#let-the-engine-search).
 * **Spread periodic work**: hundreds of Timers firing at the same time cause hitches, even if each one is cheap. Process a few per Tick instead.
 * **Limit physics and AI**: only spawn the NPCs and physics entities you need, and clean up abandoned vehicles, dropped items and effects. Remember they are simulated by the clients.
 * **Keep slow I/O out of Tick**: cache database results, avoid sync database and file operations in Tick or in loops per player, and use the async functions when available.
 * **Update the UI only when it changes**: avoid rebuilding big scoreboards or drawing hundreds of far away name tags every frame.
 * **Clean up after yourself**: destroy unused Timers, unsubscribe events and drop references to destroyed entities. Test many joins, leaves, respawns and zone changes looking for memory or work piling up.
 * **Validate and limit client requests**: spammed remote events eat CPU and can trigger broadcasts, see [Remote Event Security](/core-concepts/scripting/security-remote-events.mdx).
+
+For more scripting tips (caching API results, `GetPairs`, events and Timers instead of Tick, lookup tables, building strings, reusing tables and functions), see [Scripting Performance Tips](/core-concepts/scripting/scripting-performance-tips.mdx).
 
 [Dimensions](/core-concepts/scripting/dimensions.mdx) are great for separate matches, interiors or lobbies, as players only receive the entities from their own dimension. But your scripts still need to filter their own searches and events by dimension, and they don't help when hundreds of players must be together in the same place.
 
