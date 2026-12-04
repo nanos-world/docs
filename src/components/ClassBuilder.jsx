@@ -762,7 +762,7 @@ export const FunctionDeclaration = ({ function_data, is_static, class_name, show
 	const has_examples = Array.isArray(function_data.examples) && function_data.examples.length > 0;
 	return <div className={ show_lean_declaration ? "api-member-lean" : "api-member" }>
 		<MemberHeading id={ id } data={ function_data } />
-		<p className="api-member-description" dangerouslySetInnerHTML={{ __html: GetDeclarationDescription(function_data, show_lean_declaration) || GetNoDescriptionHTML() }}></p>
+		<div className="api-member-description" dangerouslySetInnerHTML={{ __html: GetDeclarationDescription(function_data, show_lean_declaration) || GetNoDescriptionHTML() }}></div>
 		{ !show_lean_declaration && function_data.last_compatibility_version && (
 			<Admonition type="info" icon="🆕" title={ translate({ id: 'api.updated_function.title', message: 'Updated Function' }) }>
 				<Translate
@@ -803,7 +803,7 @@ export const EventDeclaration = ({ event_data, class_name, show_lean_declaration
 	const has_examples = Array.isArray(event_data.examples) && event_data.examples.length > 0;
 	return <div className={ show_lean_declaration ? "api-member-lean" : "api-member" }>
 		<MemberHeading id={ id } data={ event_data } />
-		<p className="api-member-description" dangerouslySetInnerHTML={{ __html: GetDeclarationDescription(event_data, show_lean_declaration) || GetNoDescriptionHTML() }}></p>
+		<div className="api-member-description" dangerouslySetInnerHTML={{ __html: GetDeclarationDescription(event_data, show_lean_declaration) || GetNoDescriptionHTML() }}></div>
 		<CodeBlock className="language-lua">
 			{ GetEventSignature(class_name, event_data) }
 		</CodeBlock>
