@@ -13,7 +13,7 @@ import { GetClassData, GetAuthorityImage } from '@site/src/components/ClassBuild
 
 // Square Card Link
 export const CardLink = ({ title, description, href, image_src, is_lean }) => (
-	<a className={`card-link ${is_lean ? "card-link-lean" : ""}`} href={href.startsWith("http") ? href : `${getActiveVersionPath()}/${href}`} target="_blank">
+	<a className={`card-link ${is_lean ? "card-link-lean" : ""}`} href={href.startsWith("http") ? href : `${getActiveVersionPath()}/${href}`} target="_blank" title={description}>
 		<img src={image_src ? image_src : '/img/docs/nanos-world-background.webp'} loading={"lazy"} />
 		<h4>{title}</h4>
 		<p>{description}</p>
