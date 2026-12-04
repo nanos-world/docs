@@ -66,6 +66,32 @@ static_mesh:SetMaterialFromWebUI(my_ui)
 ```
 
 
+#### Playing WebUI Audio as a 3D Sound {/* #playing-webui-audio-as-a-3d-sound */}
+
+A WebUI is silent by default: its audio only plays through a <Classes.Sound /> spawned with <MethodReference type="Class" class_name="WebUI" method_name="SpawnSound" />. This lets you place the audio in the world, like a TV playing a YouTube video:
+
+```lua title="Client/Index.lua" showLineNumbers
+-- Spawns a hidden 1280x720 WebUI playing a YouTube video
+local tv_ui = WebUI("TV", "https://www.youtube.com/embed/VIDEO_ID?autoplay=1", WidgetVisibility.Hidden, false, false, 1280, 720)
+
+-- Spawns the TV mesh and paints the WebUI on it
+local tv = StaticMesh(Vector(0, 0, 200), Rotator(), "nanos-world::SM_Cube")
+tv:SetMaterialFromWebUI(tv_ui)
+
+-- Spawns a 3D Sound playing the WebUI audio, at the TV location
+local tv_sound = tv_ui:SpawnSound(tv:GetLocation(), false, 1, 400, 3600, AttenuationFunction.Linear)
+
+-- Attaches the Sound to the TV so it follows the mesh
+tv_sound:AttachTo(tv, AttachmentRule.SnapToTarget, "", 0)
+```
+
+:::tip
+
+You can call <MethodReference type="Class" class_name="WebUI" method_name="SpawnSound" /> more than once on the same WebUI to spread the audio over several 3D speakers, or pass `is_2d` as `true` to play it as a regular 2D sound.
+
+:::
+
+
 #### Communicating between Lua and JS (WebUI) {/* #communicating-between-lua-and-js-webui */}
 
 ```lua title="Client/Index.lua" showLineNumbers
@@ -125,43 +151,9 @@ More related examples:
 
 :::tip
 
-You can also use a Canvas as a mesh material, with the [:SetMaterialFromCanvas()](/scripting-reference/classes/base-classes/paintable.mdx#function-setmaterialfromcanvas) method!
+You can also use a Canvas as a mesh material, with the <MethodReference type="Class" class_name="Paintable" method_name="SetMaterialFromCanvas" /> method!
 
 :::
-
-
-## 📚 Libraries & Frameworks {/* #libraries--frameworks */}
-
-Here a list of Community Created Libraries & Frameworks making use of WebUIs expanding it's possibilities:
-
-
-<div className="card-links">
-
-<CardLink
-	title="EGUI"
-	description="Framework for creating User Interfaces by MegaThorx"
-	image_src="https://nanos-world.github.io/egui-docs/assets/images/tab-panel-2c678b43d0cc8a3fec78e8507eaebac1.png"
-	href="https://github.com/nanos-world/egui"
-	is_lean={true}
-/>
-
-<CardLink
-	title="WebUI3d2d"
-	description="Spawn interactable WebUIs in the 3D world by Timmy"
-	image_src="/img/docs/webui3d2d.webp"
-	href="https://github.com/Timmy-the-nobody/WebUI3d2d"
-	is_lean={true}
-/>
-
-<CardLink
-	title="UI Framework"
-	description="A powerful UI framework ported by Voltaism"
-	image_src="https://github.com/vugi99/nanos-uiframework/raw/master/screenshots/UIFrameworkLogo2_1000x500.png"
-	href="https://github.com/vugi99/nanos-uiframework"
-	is_lean={true}
-/>
-
-</div>
 
 
 ## 🛠 Constructors {/* #constructors */}
