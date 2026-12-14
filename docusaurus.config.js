@@ -216,7 +216,7 @@ module.exports = {
               noIndex: true,
             },
             latest: {
-              label: 'latest - a1.172.0 ⚖️',
+              label: 'latest - a1.174.3 ⚖️',
             }
           },
         },

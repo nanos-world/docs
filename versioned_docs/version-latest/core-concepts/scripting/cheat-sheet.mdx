@@ -1,0 +1,148 @@
+---
+title: Cheat Sheet
+description: The most common scripting tasks, one line each
+sidebar_position: 0
+tags: [scripting]
+---
+
+
+The most common scripting tasks, one line each
+
+Sometimes you know what you want to do, but not where it is. Each row shows the side where the code runs: <AuthorityType.ServerOnly /> Server, <AuthorityType.ClientOnly /> Client, <AuthorityType.Both /> Both or <AuthorityType.AuthorityOnly /> Authority (the side that spawned the entity, usually the Server). Hover an icon for details, or see [Authority Concepts](/core-concepts/scripting/authority-concepts.mdx). For everything else, follow the links at the end of each section.
+
+
+## Debugging {/* #debugging */}
+
+| Task | Code | Side |
+| :--- | :--- | :--- |
+| Log to the console | `Console.Log("Health: %d", health)` | <AuthorityType.Both /> |
+| Log a warning | `Console.Warn("Something looks wrong")` | <AuthorityType.Both /> |
+| Log an error | `Console.Error("Something went wrong")` | <AuthorityType.Both /> |
+| Send a chat message to everyone | `Chat.BroadcastMessage("Hello!")` | <AuthorityType.ServerOnly /> |
+| Send a chat message to one player | `Chat.SendMessage(player, "Hello!")` | <AuthorityType.ServerOnly /> |
+| Add a local chat message | `Chat.AddMessage("Hello!")` | <AuthorityType.ClientOnly /> |
+| Inspect a WebUI | `my_ui:OpenDevTools()` | <AuthorityType.ClientOnly /> |
+
+More at [Debugging & Logging](/core-concepts/scripting/debugging-and-logging.mdx), <StaticClasses.Console /> and <StaticClasses.Chat />.
+
+
+## Entities {/* #entities */}
+
+| Task | Code | Side |
+| :--- | :--- | :--- |
+| Spawn an entity | `local prop = Prop(Vector(0, 0, 100), Rotator(), "nanos-world::SM_Cube")` | <AuthorityType.Both /> |
+| Spawn it configured, in one go | `Prop(..., SpawnMode.Manual)` then `prop:FinishSpawn()` | <AuthorityType.Both /> |
+| Destroy an entity | `prop:Destroy()` | <AuthorityType.AuthorityOnly /> |
+| Check if it still exists | `prop:IsValid()` | <AuthorityType.Both /> |
+| Get all entities of a class | `Prop.GetAll()` | <AuthorityType.Both /> |
+| Iterate all entities of a class | `for _, prop in pairs(Prop.GetPairs()) do end` | <AuthorityType.Both /> |
+| Count entities of a class | `Prop.GetCount()` | <AuthorityType.Both /> |
+| Get an entity by index | `Prop.GetByIndex(1)` | <AuthorityType.Both /> |
+| Run code when any entity of a class spawns | `Prop.Subscribe("Spawn", function(prop) end)` | <AuthorityType.Both /> |
+| Run code when one entity is destroyed | `prop:Subscribe("Destroy", function(self) end)` | <AuthorityType.Both /> |
+
+More at [Classes Guide](/core-concepts/scripting/classes-guide.mdx) and <Classes.Entity />.
+
+
+## Actors {/* #actors */}
+
+| Task | Code | Side |
+| :--- | :--- | :--- |
+| Get the location or rotation | `actor:GetLocation()` / `actor:GetRotation()` | <AuthorityType.Both /> |
+| Set the location | `actor:SetLocation(Vector(0, 0, 100))` | <AuthorityType.AuthorityOnly /> |
+| Set the rotation | `actor:SetRotation(Rotator(0, 90, 0))` | <AuthorityType.AuthorityOnly /> |
+| Set the scale | `actor:SetScale(Vector(2, 2, 2))` | <AuthorityType.AuthorityOnly /> |
+| Attach to another actor | `actor:AttachTo(other, AttachmentRule.SnapToTarget, "", 0)` | <AuthorityType.AuthorityOnly /> |
+| Detach | `actor:Detach()` | <AuthorityType.AuthorityOnly /> |
+| Hide or show | `actor:SetVisibility(false)` | <AuthorityType.Both /> |
+
+More at <Classes.Actor />.
+
+
+## Players & Characters {/* #players--characters */}
+
+| Task | Code | Side |
+| :--- | :--- | :--- |
+| Get all players | `Player.GetAll()` | <AuthorityType.Both /> |
+| Get the local player | `Client.GetLocalPlayer()` | <AuthorityType.ClientOnly /> |
+| Run code when a player joins | `Player.Subscribe("Spawn", function(player) end)` | <AuthorityType.ServerOnly /> |
+| Get a player's name or Steam ID | `player:GetName()` / `player:GetSteamID()` | <AuthorityType.Both /> |
+| Spawn a character and give it to a player | `player:Possess(Character(Vector(0, 0, 100), Rotator(), "nanos-world::SK_Male"))` | <AuthorityType.ServerOnly /> |
+| Get the player's character | `player:GetControlledCharacter()` | <AuthorityType.Both /> |
+| Get the character's player | `character:GetPlayer()` | <AuthorityType.Both /> |
+| Release the character | `player:UnPossess()` | <AuthorityType.ServerOnly /> |
+| Get the health | `character:GetHealth()` | <AuthorityType.Both /> |
+| Set the health | `character:SetHealth(100)` | <AuthorityType.ServerOnly /> |
+| Run code when a character dies | `Character.Subscribe("Death", function(character) end)` | <AuthorityType.Both /> |
+| Kick a player | `player:Kick("Reason")` | <AuthorityType.ServerOnly /> |
+
+More at [Player Lifecycle](/core-concepts/scripting/player-lifecycle.mdx), <Classes.Player /> and <Classes.Character />.
+
+
+## Values {/* #values */}
+
+| Task | Code | Side |
+| :--- | :--- | :--- |
+| Store a value on an entity | `entity:SetValue("Coins", 10)` | <AuthorityType.Both /> |
+| Store it and sync it to clients | `entity:SetValue("Coins", 10, true)` | <AuthorityType.ServerOnly /> |
+| Read a value, with a fallback | `entity:GetValue("Coins", 0)` | <AuthorityType.Both /> |
+| Store a global value on the server | `Server.SetValue("Round", 1)` | <AuthorityType.ServerOnly /> |
+| Store a global value on the client | `Client.SetValue("Volume", 1)` | <AuthorityType.ClientOnly /> |
+
+More at [Entity Values](/core-concepts/scripting/entity-values.mdx).
+
+
+## Events {/* #events */}
+
+| Task | Code | Side |
+| :--- | :--- | :--- |
+| Listen to a custom event | `Events.Subscribe("MyEvent", function(a, b) end)` | <AuthorityType.Both /> |
+| Call it on the same side | `Events.Call("MyEvent", 1, 2)` | <AuthorityType.Both /> |
+| Listen to an event from the other side | `Events.SubscribeRemote("MyEvent", function(...) end)` | <AuthorityType.Both /> |
+| Call the server | `Events.CallRemote("MyEvent", Reliability.Reliable, 1, 2)` | <AuthorityType.ClientOnly /> |
+| Call one client | `Events.CallRemote("MyEvent", player, Reliability.Reliable, 1, 2)` | <AuthorityType.ServerOnly /> |
+| Call all clients | `Events.BroadcastRemote("MyEvent", Reliability.Reliable, 1, 2)` | <AuthorityType.ServerOnly /> |
+| Stop listening | `Events.Unsubscribe("MyEvent", callback)` | <AuthorityType.Both /> |
+| Run code when the package loads | `Package.Subscribe("Load", function() end)` | <AuthorityType.Both /> |
+
+More at [Events Guide](/core-concepts/scripting/events-guide.mdx) and <StaticClasses.Events />.
+
+
+## Timers {/* #timers */}
+
+| Task | Code | Side |
+| :--- | :--- | :--- |
+| Run once after a delay | `local id = Timer.SetTimeout(function() end, 1000)` | <AuthorityType.Both /> |
+| Run every N milliseconds | `local id = Timer.SetInterval(function() end, 1000)` | <AuthorityType.Both /> |
+| Cancel | `Timer.ClearTimeout(id)` / `Timer.ClearInterval(id)` | <AuthorityType.Both /> |
+
+More at <StaticClasses.Timer />.
+
+
+## Input & UI {/* #input--ui */}
+
+| Task | Code | Side |
+| :--- | :--- | :--- |
+| Register a key binding | `Input.Register("Interact", "E")` | <AuthorityType.ClientOnly /> |
+| Run code when it is pressed | `Input.Bind("Interact", InputEvent.Pressed, function() end)` | <AuthorityType.ClientOnly /> |
+| Check if a key is down | `Input.IsKeyDown("LeftShift")` | <AuthorityType.ClientOnly /> |
+| Show the mouse cursor | `Input.SetMouseEnabled(true)` | <AuthorityType.ClientOnly /> |
+| Spawn a WebUI | `local my_ui = WebUI("HUD", "file://UI/index.html")` | <AuthorityType.ClientOnly /> |
+| Call JavaScript from Lua | `my_ui:CallEvent("UpdateHealth", 100)` | <AuthorityType.ClientOnly /> |
+| Listen to JavaScript in Lua | `my_ui:Subscribe("ButtonClicked", function() end)` | <AuthorityType.ClientOnly /> |
+| Call Lua from JavaScript | `Events.Call("ButtonClicked")` | <AuthorityType.ClientOnly /> |
+
+More at [Input and Key Bindings](/core-concepts/scripting/input-and-key-bindings.mdx), [User Interface](/core-concepts/scripting/user-interface.mdx) and <Classes.WebUI />.
+
+
+## Common Gotchas {/* #common-gotchas */}
+
+- **Entity methods use `:`, Static Class methods use `.`**: `prop:SetLocation(...)` but `Timer.SetTimeout(...)`. See [Classes Guide](/core-concepts/scripting/classes-guide.mdx).
+- **Entities spawned on the Server are synced to all clients, entities spawned on a Client exist only for that Client** and can't be sent to the Server. See [Authority Concepts](/core-concepts/scripting/authority-concepts.mdx).
+- **Don't spawn networked entities in `Shared/`**: that code runs on the Server and on every Client, so the Server spawns one entity (synced to everyone) and each Client spawns its own local copy. Spawn them in `Server/`.
+- **Never trust the Client**: validate every remote event on the Server, as any client can call it with any arguments. See [Never Trust the Client](/core-concepts/scripting/security-remote-events.mdx).
+- **Remote events need the reliability before the arguments**: `Events.CallRemote("MyEvent", Reliability.Reliable, 1, 2)`. See <Enums>Reliability</Enums>.
+- **<MethodReference type="Class" class_name="Entity" method_name="SetValue" /> only syncs to clients when called on the Server with `true`** as its last parameter. See [Entity Values](/core-concepts/scripting/entity-values.mdx).
+- **An entity spawned with `SpawnMode.Manual` never reaches the clients until you call <MethodReference type="Class" class_name="Entity" method_name="FinishSpawn" />**. See [Deferring the Spawn](/core-concepts/scripting/classes-guide.mdx#deferring-the-spawn).
+- **Don't destroy entities inside a <MethodReference type="Class" class_name="Entity" static_method_name="GetPairs" /> loop**, as the list changes size while iterating. Loop over <MethodReference type="Class" class_name="Entity" static_method_name="GetAll" /> instead, which returns a copy.
+- **A destroyed entity still exists as a Lua variable**: check <MethodReference type="Class" class_name="Entity" method_name="IsValid" /> before using a reference you kept.

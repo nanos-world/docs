@@ -38,7 +38,7 @@ Unlike traditional profilers, Tracy allows you to inspect performance live while
 
 ### Downloading Tracy {/* #downloading-tracy */}
 
-First, download the Tracy Profiler application from the official releases page. It must be version **0.14**, the same version built into nanos world, otherwise it refuses to connect:
+First, download the Tracy Profiler application from the official releases page. It must be version **0.15**, the same version built into nanos world, otherwise it refuses to connect:
 
 <ReferenceLink href="https://github.com/wolfpld/tracy/releases">Download Tracy Profiler</ReferenceLink>
 
@@ -98,6 +98,8 @@ The zone always closes when the function returns, even when it errors. Its funct
 Use fixed names for zones and graphs. Each different name stays stored until the game or server closes, so a name built per entity (like `"NPC " .. id`) fills the list quickly, and new names are ignored after 256.
 
 :::
+
+Once you know which callback is slow, see [Scripting Performance Tips](/core-concepts/scripting/scripting-performance-tips.mdx) for common ways to make it faster.
 
 
 ## Native Profiling {/* #native-profiling */}

@@ -1,0 +1,166 @@
+---
+title: Ultra Dynamic Sky
+description: How to use the built-in Ultra Dynamic Sky in your scripts and Maps, and how to ship your own version of it
+tags: [assets, sky, weather]
+keywords: [map, level, sky, weather, uds, ultra dynamic sky, time of day, unreal]
+---
+
+
+How to use the built-in Ultra Dynamic Sky in your scripts and Maps, and how to ship your own version of it
+
+![](/img/docs/sky.webp)
+
+nanos world ships with [Ultra Dynamic Sky](https://fab.com/s/77a632ad8b62) (UDS), a dynamic sky and weather system made by Everett Gunther and sold on Fab. It powers the <StaticClasses.Sky /> static class, which lets your scripts control the time of day, sun, moon, clouds, fog and weather in real time.
+
+There are two very different ways of using it:
+
+- **From scripts only:** your scripts call `Sky.Spawn()` and the methods from <StaticClasses.Sky />. This uses the version that comes with the game, and you don't need to own Ultra Dynamic Sky.
+- **Inside your Map:** you place the UDS actors in your Level, tweak them in the editor, or use its material functions so your materials react to rain and snow. This needs your own copy of Ultra Dynamic Sky in your ADK project.
+
+
+## License {/* #license */}
+
+Ultra Dynamic Sky is a paid Fab product. Scripting the built-in sky is free for everyone, but if you want to use it in your Map, you must buy it on [Fab](https://fab.com/s/77a632ad8b62). And if you want to use a different version than ours, you must cook your version yourself and ship it in an Asset Pack.
+
+
+## Using It from Scripts {/* #using-it-from-scripts */}
+
+The <StaticClasses.Sky /> class is client-only: every client has its own sky, and nothing about it is synchronized over the network. Call `Sky.Spawn()` before using any other method from it:
+
+```lua title="Client/Index.lua" showLineNumbers
+-- Replaces the Map's sky with Ultra Dynamic Sky, also spawning the Weather actor
+Sky.Spawn(true)
+
+-- Sets the time to 16:30
+Sky.SetTimeOfDay(16, 30)
+
+-- Starts raining over 10 seconds
+Sky.ChangeWeather(WeatherType.Rain, 10)
+```
+
+<MethodReference type="StaticClass" class_name="Sky" method_name="Spawn" show_class_name /> behaves differently depending on what is already in the Map:
+
+- **The Map already has a UDS actor:** by default (`find_existing = true`) it takes over the existing UDS and Weather actors and returns `true`. It doesn't destroy anything, and if the Map has no Weather actor it only spawns one when `spawn_weather` is `true`.
+- **The Map has no UDS actor, or you pass `find_existing = false`:** it calls <MethodReference type="StaticClass" class_name="Sky" method_name="DestroyAllSky" show_class_name /> and spawns new actors, returning `false`. This destroys all Directional Lights, Sky Lights, Height Fogs, Volumetric Clouds, Sky Atmospheres, Sky Spheres, existing UDS and Weather actors, and any actor tagged with `Sun`.
+
+:::tip
+
+If your Map has a custom sun or sky Blueprint that should be replaced when a script spawns the sky, add the `Sun` Actor Tag to it.
+
+:::
+
+:::info
+
+If a Map has its own UDS actor and no script calls `Sky.Spawn()`, the sky still works with the settings the Map maker set in the editor. The <StaticClasses.Sky /> methods just won't affect it until `Sky.Spawn()` is called.
+
+:::
+
+
+### Keeping Every Player in Sync {/* #keeping-every-player-in-sync */}
+
+As each client has its own sky, the server should hold the current state and send it to every player, including the ones joining later:
+
+```lua title="Server/Index.lua" showLineNumbers
+local current_weather = WeatherType.Rain
+local current_hours, current_minutes = 16, 30
+
+-- Sends the current weather and time of day to players joining
+Player.Subscribe("Ready", function(player)
+	Events.CallRemote("SetWeather", player, current_weather, 0)
+	Events.CallRemote("SetTimeOfDay", player, current_hours, current_minutes)
+end)
+
+-- Changes the weather for everyone
+function ChangeWeatherForAll(weather)
+	current_weather = weather
+	Events.BroadcastRemote("SetWeather", weather, 10)
+end
+
+-- Changes the time of day for everyone
+function SetTimeOfDayForAll(hours, minutes)
+	current_hours, current_minutes = hours, minutes
+	Events.BroadcastRemote("SetTimeOfDay", hours, minutes)
+end
+```
+
+```lua title="Client/Index.lua" showLineNumbers
+Sky.Spawn(true)
+
+-- Stops the time from passing, so it stays the same for everyone
+Sky.SetAnimateTimeOfDay(false)
+
+Events.SubscribeRemote("SetWeather", function(weather, transition_time)
+	Sky.ChangeWeather(weather, transition_time)
+end)
+
+Events.SubscribeRemote("SetTimeOfDay", function(hours, minutes)
+	Sky.SetTimeOfDay(hours, minutes)
+end)
+```
+
+:::note
+
+<MethodReference type="StaticClass" class_name="Sky" method_name="GetWeather" show_class_name /> returns the last weather set through `Sky.ChangeWeather()`. Weather changed by other means (for example by a Blueprint in the Map) is not reflected there.
+
+:::
+
+
+## Using It in your Map {/* #using-it-in-your-map */}
+
+After buying Ultra Dynamic Sky, add it to your ADK project from Fab. It is installed in `Content/UltraDynamicSky/`, which must stay at that exact path, as the game looks for it there.
+
+If you use the same version as the game's (see the current one in [Whitelisted UE Plugins](/assets-modding/whitelisted-ue-plugins.mdx#external-plugins)) and don't want to ship it with your Map, just leave it in that default folder and don't add it to your Asset Pack. Your Map will then use the game's own cooked copy. Note that if the versions don't match, the game may crash when loading your Map, so remember to update yours whenever we update Ultra Dynamic Sky.
+
+You can then drag `Ultra_Dynamic_Sky` and `Ultra_Dynamic_Weather` (from `UltraDynamicSky/Blueprints/`) into your Level and configure them as you like. Please refer to the documentation that comes with Ultra Dynamic Sky for all of its features. Some useful ones for Maps are:
+
+- **Surface and Landscape Weather Effects:** material functions which make your materials wet, covered with snow or with puddles, following the current weather.
+- **Weather Parameters:** a Material Parameter Collection your own materials can read to react to the weather.
+
+:::caution
+
+Only place **one** `Ultra_Dynamic_Sky` and **one** `Ultra_Dynamic_Weather` actor in your Map. Also remove your Map's other Directional Lights, Sky Lights and fogs, as UDS replaces all of them.
+
+:::
+
+
+## Shipping your Own Version {/* #shipping-your-own-version */}
+
+If you want to use your own customized Ultra Dynamic Sky, or a different version than the game's, you must cook it and ship it in your Asset Pack. When an Asset Pack containing the `UltraDynamicSky` folder is loaded, it replaces the game's version for everyone on that server, and <StaticClasses.Sky /> uses it too.
+
+To ship it, cook the `UltraDynamicSky` folder together with your Map and add it to your Asset Pack's `unreal_folders`, next to your Map folder:
+
+```toml title="Assets/my-map/Assets.toml"
+[unreal]
+    unreal_folders = [ "MyMap", "UltraDynamicSky" ]
+    is_plugin_content = false
+```
+
+Your Asset Pack folder will look like this:
+
+```
+Assets/
+└── my-map/
+    ├── Assets.toml
+    ├── MyMap/
+    └── UltraDynamicSky/
+        └── Blueprints/
+            ├── Ultra_Dynamic_Sky.uasset
+            ├── Ultra_Dynamic_Weather.uasset
+            └── ...
+```
+
+:::tip
+
+If several of your Maps use Ultra Dynamic Sky, you can also put it in a separate Asset Pack (e.g. `my-uds`) containing only the `UltraDynamicSky` folder, and add it to your Maps' `assets_requirements`. Please refer to [Assets](/core-concepts/assets.mdx) for all the ways of loading an Asset Pack.
+
+:::
+
+:::caution Limitations
+
+- **Only one Asset Pack per server can ship Ultra Dynamic Sky.** A second one fails to load, so don't load two Maps or Asset Packs that both ship it.
+- **The whole folder is replaced.** Ship the complete `UltraDynamicSky` folder, not only the assets you used, or anything missing will fail to load.
+- **Keep the original names and paths.** The game loads `UltraDynamicSky/Blueprints/Ultra_Dynamic_Sky` and `Ultra_Dynamic_Weather`, and the weather presets from `UltraDynamicSky/Blueprints/Weather_Effects/Weather_Presets/`. If they are moved or renamed, `Sky.Spawn()` and `Sky.ChangeWeather()` fail.
+- **Variables used by the scripting API.** <StaticClasses.Sky /> sets UDS variables by name (`Time of Day`, `Cloud Coverage`, `Sun Yaw`, `Moon Phase`, ...). If your UDS version renamed or removed one of them, the methods using it do nothing and log a warning, the rest keep working.
+
+:::
+

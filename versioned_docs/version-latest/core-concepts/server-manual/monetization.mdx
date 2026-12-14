@@ -87,7 +87,7 @@ Tebex is the merchant of every sale. We never see or store players' payment deta
 ### Getting Started {/* #getting-started */}
 
 1. **Create your project**: in your [Tebex Creator Panel](https://creator.tebex.io/projects), click **Create Project**. Fill in the project name and currency, select **I operate a game server** and accept the terms. Then pick **nanos world** from the list of games.
-2. **Connect your server**: copy your Game Server **Secret Key** and set it in `tebex_secret` of your [Config.toml](/core-concepts/server-manual/server-configuration.mdx#general), or start the server with `--tebex_secret <your_secret_key>`.
+2. **Connect your server**: copy your Game Server **Secret Key** and set it in `tebex_secret` under `[secrets]` of your [Config.toml](/core-concepts/server-manual/server-configuration.mdx#secrets), or start the server with `--tebex_secret <your_secret_key>`.
 3. **Create your packages**: add your packages and their commands in the Tebex panel, and deliver them from your Packages. Use Test Mode to try purchases without paying.
 4. **Submit for review**: add a store description and a support email, complete the identity verification and set up your wallet. Then click **Submit for Review**. Your store accepts payments once it is approved.
 
