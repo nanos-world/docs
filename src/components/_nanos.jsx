@@ -392,6 +392,7 @@ export const StaticClasses = {
 	Timer: () => BaseStaticClass("Timer", "⏱️"),
 	Trace: () => BaseStaticClass("Trace", "🔍"),
 	Viewport: () => BaseStaticClass("Viewport", "📺"),
+	Water: () => BaseStaticClass("Water", "🌊"),
 };
 
 // Defines Assets Path
