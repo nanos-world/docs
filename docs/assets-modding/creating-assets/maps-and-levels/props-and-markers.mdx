@@ -1,0 +1,102 @@
+---
+title: Props & Markers
+description: Place physics Props and named Markers in your Level, spawned and exported by the Map Package without writing Lua
+sidebar_position: 2
+tags: [assets, map]
+keywords: [map, level, prop, marker, spawn, MapData, ADK]
+---
+
+Place physics Props and named Markers in your Level, spawned and exported by the Map Package without writing Lua
+
+Physics objects placed directly in a Level aren't synced between players, and game-modes need positions to spawn their own things (shops, objectives, capture points). The ADK has two actors for that, placed in the Level like any other and turned into Lua when the map is installed:
+
+| Actor | What it becomes in game |
+| :--- | :--- |
+| **nanos world Prop** | A <Classes.Prop /> spawned where it was placed, with its mesh, scale and materials |
+| **nanos world Marker** | A named position, with tags, for scripts to use as they like |
+
+Both are **editor-only**: they're never cooked into the Level, they only exist in the generated `MapData.lua`.
+
+{/* screenshot: props-and-markers/overview.webp - a Level with a few Props (crates, barrels) and a Marker selected, its Details visible */}
+
+
+## Props {/* #props */}
+
+Find **nanos world Prop** in **Place Actors** and drag it into the Level, then choose its **Static Mesh**, like a regular Static Mesh Actor. Move, rotate and scale it, and override its materials if you want.
+
+To turn meshes already placed in the Level into Props, select them, right-click in the viewport or the Outliner and choose **Convert to nanos world Prop**. Their mesh, materials and transform are kept.
+
+![Convert to nanos world Prop in the actor context menu](/img/docs/adk/convert-to-prop.webp)
+
+The mesh and materials must come from the Asset Pack, its requirements or nanos world's content. A Prop using anything else is skipped, with a warning in the Output Log when installing.
+
+:::tip
+
+Use Props only for objects that move or can be grabbed. Static scenery (walls, rocks, buildings) stays a regular Static Mesh Actor: it's cheaper and part of the Level itself.
+
+:::
+
+
+## Markers {/* #markers */}
+
+Find **nanos world Marker** in **Place Actors** and drag it into the Level. In its Details, give it:
+
+- **Marker Name**: what it is, e.g. `shop`, `capture-point` or `team-red-spawn`. Markers with the same name are grouped
+- **Marker Tags**: optional extra information, e.g. `weapons` or `large`
+
+![Placing a nanos world Marker from the Place Actors menu](/img/docs/adk/place-marker.webp)
+
+![A nanos world Marker in the Level](/img/docs/adk/marker.webp)
+
+![The Marker Name and Marker Tags in the Details panel](/img/docs/adk/marker-details.webp)
+
+The arrow shows its rotation. A Marker without a name is skipped.
+
+
+## MapData.lua {/* #mapdatalua */}
+
+On every install, the Map Package gets a `Server/MapData.lua` generated from the Level:
+
+```lua title="Server/MapData.lua"
+MapData = {
+	-- Markers by name, e.g. MapData.Markers["shop"][1].location
+	Markers = {
+		["shop"] = {
+			{ location = Vector(1200.00, -340.00, 120.00), rotation = Rotator(0.00, 90.00, 0.00), tags = { "weapons" } },
+			{ location = Vector(-800.00, 560.00, 120.00), rotation = Rotator(0.00, 180.00, 0.00), tags = { } },
+		},
+	},
+
+	-- Props spawned by the map
+	Props = {},
+}
+
+-- ...
+
+SpawnProp(Vector(400.00, 0.00, 50.00), Rotator(0.00, 45.00, 0.00), "my-map-assets::SM_Crate")
+SpawnProp(Vector(520.00, 80.00, 50.00), Rotator(0.00, 0.00, 0.00), "nanos-world::SM_Barrel_01", Vector(1.50, 1.50, 1.50))
+
+Package.Export("MapData", MapData)
+```
+
+The map's `Server/Index.lua` loads it with `Package.Require("MapData.lua")`. Don't edit `MapData.lua`, it's written again on each install: place, move or remove the actors in the Level instead.
+
+
+## Using Markers in Scripts {/* #using-markers-in-scripts */}
+
+`MapData` is exported, so any Package can read it. The map is the last Package to load, so game-modes read it once the server has started:
+
+```lua title="my-game-mode/Server/Index.lua" showLineNumbers
+Server.Subscribe("Start", function()
+	for _, marker in ipairs(MapData.Markers["shop"] or {}) do
+		SpawnShop(marker.location, marker.rotation, marker.tags)
+	end
+end)
+```
+
+`MapData.Props` has every Prop the map spawned, e.g. to respawn them when a round ends.
+
+
+## Going Further {/* #going-further */}
+
+Props and Markers cover the simple cases. For Weapons, Vehicles, Blueprints or per-object options, write your own Lua in the map's `Server/Index.lua`, or use [Forge](/assets-modding/forge/setup.mdx), which builds on the ADK with more tools.

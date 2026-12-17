@@ -1,268 +1,202 @@
 ---
-title: Creating & Importing Assets
-description: Learn how to Create and Import custom Assets into nanos world
+title: Creating Asset Packs
+description: Learn how to create an Asset Pack in the ADK, and cook and install it in nanos world
 sidebar_position: 2
 tags: [assets]
-keywords: [assets, ADK, import, unreal]
+keywords: [assets, ADK, import, unreal, cook, asset pack]
 ---
 
-Learn how to Create and Import custom Assets into nanos world
+Learn how to create an Asset Pack in the ADK, and cook and install it in nanos world
 
 :::tip Prerequisites
 
-Before proceeding, please make sure you followed the first steps and installed [Unreal Engine](setting-up-ue.mdx) and downloaded the [Assets Development Kit](adk-assets-development-kit.mdx) project.
+Before proceeding, make sure you [set up Unreal Engine](setting-up-ue.mdx) and opened the [Assets Development Kit](adk-assets-development-kit.mdx).
 
-It is also recommended to have read the [Assets Guide](/core-concepts/assets.mdx) to understand some concepts which will be mentioned here.
+It's also recommended to read the [Assets Guide](/core-concepts/assets.mdx), to understand what an Asset Pack is in game.
 
 :::
 
+An **Asset Pack** is a set of Unreal folders cooked together and loaded by nanos world: meshes, materials, sounds, animations, Blueprints and maps. Scripts reference its assets as `asset-pack-name::AssetName`.
 
-## Getting Started {/* #getting-started */}
-
-The first step to start creating your own Assets is opening the ADK project. Once you do that, you will notice we have two folders in the root Content/ directory: `NanosWorld/` and `MyAssetPack/`:
-
-![ADK Folders](/img/docs/adk-folders.webp)
-
-As stated before, do not modify any file inside `NanosWorld/` as any change will not be exported neither imported into nanos world.
+In the ADK, you create the Asset Pack once and the ADK does the rest: it cooks it, copies it to the game and writes its `Assets.toml` for you.
 
 
-## Game or Plugin Content {/* #game-or-plugin-content */}
+## Creating an Asset Pack {/* #creating-an-asset-pack */}
 
-Asset Packs can be created from both [Game Content](#option-a-using-game-content) or [Plugin Content](#option-b-using-plugin-content).
+Press **+** in the nanos world toolbar (or **New Asset Pack** in the Asset Packs tab):
 
-Using the **Game Content** means you will create your assets directly in your Unreal Project Content/ folder, this is the most straightforward way of creating assets.
+![The New Asset Pack window](/img/docs/adk/new-asset-pack.webp)
 
-Alternatively, you can create **Content Plugins** to have a better organization and separation of your assets.
+| Field | What it is |
+| :--- | :--- |
+| **Title** | The display name in the Vault and the Store, e.g. `My Map Assets` |
+| **Asset Pack name** | The name scripts, the server and the Store use, filled from the Title: lowercase letters, numbers and dashes, e.g. `my-map-assets` |
+| **Author** | You, remembered for the next Asset Packs |
+| **Kind** | **Content folders** (`Content/<Folder>`, the simplest choice) or **Plugins** (`Plugins/AssetPacks/<Plugin>`) |
+| **Unreal folders** | The folders the Asset Pack ships: **+ New folder** creates one, **Add existing** picks one already in the project |
+| **Create a starter map** | Creates a copy of the Basic map in the Asset Pack's first folder, ready to play |
 
-It's up to you to decide whether you want to use Game Content or Plugin Content. If you are unsure, start creating your assets using [Game Content](#option-a-using-game-content):
-
-
-### Option A: Using Game Content {/* #option-a-using-game-content */}
-
-For **Game Content**, any folder you create inside the `Content/` folder can be cooked and mounted as an Asset Pack in nanos world.
+Press **Create**. The Asset Pack is ready: import or create your assets inside its folders.
 
 :::tip
 
-Choose unique names for the folders you create inside `Content/` to avoid name collisions with other Asset Packs.
-
-For example, if you create a folder named `Content/Weapons/`, and another Asset Pack also has a folder named `Content/Weapons/`, they will conflict with each other and will not be able to be loaded together.
+Choose unique folder names, e.g. `Content/SyedCityProps/` instead of `Content/Props/`. Two Asset Packs with the same folder can't be loaded on the same server.
 
 :::
-
-In the ADK project, we already have a folder named `Content/MyAssetPack/` as an example of a Game Content folder. Rename it to anything you want or create your own folders besides that.
-
-
-### Option B: Using Plugin Content {/* #option-b-using-plugin-content */}
-
-For **Plugin Content**, you must create a **Plugin** in Unreal Engine and create your assets inside the Plugin's Content folder. This way, you can have better organization and separation of your assets, and also you can easily share your Plugin with other people without sharing the whole Unreal Project.
-
-The first step is to create a plugin, so open the plugin tab at **Edit ⬇️ Plugins**:
-
-![](/img/docs/importing-assets/plugin-tab.webp)
-
-And in the upper left corner, click `+ Add`:
-
-![](/img/docs/importing-assets/new-plugin.webp)
-
-Fill in the name of the folder to create the plugin, no other field is required:
-
-![](/img/docs/importing-assets/create-plugin.webp)
-
-After created, enable the option to `Show Plugin Content` in the Content Drawer settings:
-
-![](/img/docs/importing-assets/show-plugin.webp)
-
-Then in the left side, you will find the plugin folder you just created, this folder will be your Asset Pack folder:
-
-![](/img/docs/importing-assets/plugin-content.webp)
-
-
-## Importing external Assets {/* #importing-external-assets */}
-
-All assets you create or import must be contained inside the folders you created (the Plugin Content folder `Plugins/MyAwesomeAssetPack Content/` or the Game Content folders e.g. `Content/MyAssetPack/`). Feel free to create sub-folders and organize the way you want.
-
-You can drag'n drop any file from your computer inside those folders, e.g. FBX meshes or WAV sounds for example.
-
-Look at the navigation sidebar for more specific guides and examples on how to import specific assets (Skeletal Meshes, Maps, etc). You can check them and then back here to finish the exportation:
-
-<ReferenceLink href="assets-modding/creating-assets/static-meshes">Importing Static Meshes</ReferenceLink>
-<ReferenceLink href="assets-modding/creating-assets/skeletal-meshes/characters-meshes">Importing Character Meshes</ReferenceLink>
-<ReferenceLink href="assets-modding/creating-assets/skeletal-meshes/vehicles-meshes">Importing Vehicle Meshes</ReferenceLink>
-<ReferenceLink href="assets-modding/creating-assets/skeletal-meshes/weapons-meshes">Importing Weapon Meshes</ReferenceLink>
-<ReferenceLink href="assets-modding/creating-assets/maps-and-levels/importing-maps">Importing Maps</ReferenceLink>
-
-
-## Exporting & Cooking your Assets {/* #exporting--cooking-your-assets */}
-
-After you imported and created your Assets, exporting them from Unreal Engine is very easy.
-
-For that, select **Platforms ➡ Cook Content ➡ Cook Content**:
-
-![](/img/docs/importing-assets/cooking.webp)
-
-This will start the Cooking & Packaging process, which may take a while depending if the Assets were already loaded. It usually is only longer at the first time.
-
-![](/img/docs/importing-assets-04.webp)
-
-:::tip
-
-By default, Unreal will cook everything inside your Project. If you have too many assets, you can reduce the cooking time by [selecting only the folders or maps](#cook-only-what-is-needed) you want to cook in the Project Settings.
-
-:::
-
-After finishing, go for the Cooked folder of your ADK project:
-
-`assets-development-kit/Saved/Cooked/Windows/NanosWorldADK/`
 
 :::caution
 
-Please don't confuse the Cooked assets folder with the Content project files. Make sure you are in the `Saved/Cooked/` one!
+A folder's name is part of its assets' paths, so it can't be renamed after the Asset Pack is published.
 
 :::
 
-- Using **Game Content**: you can find the cooked folders inside `Content/`.
-- Using **Plugin Content**: you can find the cooked folders inside `Plugins/`.
 
-Inside this folder, you can find all your cooked assets. Example of a Game Content result:
+### From an existing Folder {/* #from-an-existing-folder */}
 
-![](/img/docs/importing-assets-05.webp)
+Already have your assets in a folder? Right-click it in the Content Browser:
 
-After finding the Cooked folders with your assets, we can create our Asset Pack to import them into nanos world in the next section:
+- **Make Asset Pack**: creates a new Asset Pack with this folder
+- **Add to Asset Pack**: adds this folder to an existing Asset Pack
 
+{/* screenshot: asset-packs/folder-menu.webp - right-click menu of a Content folder with the nanos world section */}
 
-## Creating your Asset Pack {/* #creating-your-asset-pack */}
-
-You can create your Asset Pack manually or use the [CLI](/core-concepts/server-manual/command-line-interface.mdx#starting-the-cli-in-interactive-mode) to do that easy and automatically, but we recommend doing it manually the first time to understand how it works:
+Only top-level folders of `Content/` can be in an Asset Pack. Sub-folders go with their parent.
 
 
-#### Create a new Asset Pack folder {/* #create-a-new-asset-pack-folder */}
+## Importing your Assets {/* #importing-your-assets */}
 
-The first step is to create a new folder for your Asset Pack inside your `nanos-world-server/Assets/`.
+Everything the Asset Pack uses must be inside its folders. Drag and drop files from your computer into them (FBX meshes, WAV sounds, textures...), and organize them in sub-folders as you like.
 
-E.g. `nanos-world-server/Assets/my-asset-pack/`
+The guides below cover each kind of asset:
 
-Note: it must be in `kebab-case`, as it's a mandatory standard for nanos world Assets & Packages names.
-
-
-#### Copy the Cooked Assets {/* #copy-the-cooked-assets */}
-
-Then copy all the Cooked folders (i.e. the ones inside `Content/` or `Plugins/`) into your new Asset Pack folder.
-
-For example, if you are using **Game Content** and you have two folders in there `Content/MyAssetPack/` and `Content/MyOtherAssetPack/`, copy both of them into your new `my-asset-pack/` folder.
-
-If you are using **Plugin Content**, copy the whole Plugin folder (e.g. `Plugins/MyAwesomeAssetPack/`), you will notice it has a `Content/` folder inside it, which is correct, so just copy the whole Plugin folder into your new `my-asset-pack/` folder.
+<ReferenceLink href="assets-modding/creating-assets/static-meshes">Static Meshes</ReferenceLink>
+<ReferenceLink href="assets-modding/creating-assets/skeletal-meshes/characters-meshes">Character Meshes</ReferenceLink>
+<ReferenceLink href="assets-modding/creating-assets/skeletal-meshes/vehicles-meshes">Vehicle Meshes</ReferenceLink>
+<ReferenceLink href="assets-modding/creating-assets/skeletal-meshes/weapons-meshes">Weapon Meshes</ReferenceLink>
+<ReferenceLink href="assets-modding/creating-assets/maps-and-levels/importing-maps">Maps</ReferenceLink>
 
 
-#### Create the Assets.toml file {/* #create-the-assetstoml-file */}
+### Using Content from outside the Asset Pack {/* #using-content-from-outside-the-pack */}
 
-Lastly, you will create the `Assets.toml` file in the root of your Asset Pack folder, which is the configuration file for your Asset Pack. You can copy and paste the template from [Assets Pack Configuration](/core-concepts/assets.mdx#assets-pack-configuration) and then fill in the correct values in the next section.
+Your assets can use, besides their own Asset Pack:
+
+- **nanos world content**, in `Content/NanosWorld/`: the game always has it
+- **Engine content** (`/Engine/`), as long as the game ships it
+- **content of the [Whitelisted UE Plugins](/assets-modding/whitelisted-ue-plugins.mdx)** (Water, Niagara...), the engine plugins the game ships
+- **other Asset Packs**, added to the Asset Pack's **Assets Requirements** in its [Asset Pack Info](#the-asset-pack-info)
+
+Before cooking, the ADK checks every reference. Anything the game won't have (a mesh from another folder, Engine content the game doesn't ship, a plugin that isn't an Asset Pack) is listed, as it would show up invisible or broken in game. Move it into the Asset Pack, or require the Asset Pack that has it.
+
+{/* screenshot: asset-packs/missing-references.webp - the dialog listing content nanos world won't have */}
 
 
-#### Final results {/* #final-results */}
+## Cook & Install {/* #cook--install */}
 
-You will end up with a folder like this:
+In the [Asset Packs tab](adk-assets-development-kit.mdx#the-asset-packs-tab), press **Cook & Install** on your Asset Pack (or press [Play](adk-assets-development-kit.mdx#testing-with-play) to also test it in game). The ADK:
 
-```folder-structure title="Server Folder"
-NanosWorldServer.exe
+1. Checks the Asset Pack's references and its Asset Pack Info.
+2. Saves and cooks the Asset Pack, and the local Asset Packs it requires.
+3. Copies it to the game's `Server/Assets/<asset-pack-name>/`, with its `Assets.toml`.
+4. Generates a [Map Package](maps-and-levels/importing-maps.mdx) for each of its Levels, in `Server/Packages/`.
+5. Renders the [thumbnails](#thumbnails) of new or changed assets.
+
+The first cook takes a while, as every asset is compiled. The next ones only cook what changed.
+
+{/* screenshot: asset-packs/cooking.webp - the Cooking notification in the editor */}
+
+The installed Asset Pack looks like this:
+
+```folder-structure title="nanos world/Server"
 Assets/
-├── my-asset-pack/
-│   ├── MyAssetPack/
-│   │   ├── MyAsset_01.uasset
-│   │   ├── MyAsset_01.ubulk
-│   │   ├── MyAsset_01.uexp
-│   │   ├── MyAsset_02.uasset
-│   │   ├── MyBigMap.umap
-│   │   └── ...
-│   ├── MyOtherAssetPack/
-│   │   ├── MyOtherAsset_01.uasset
-│   │   ├── MyOtherAsset_02.uasset
-│   │   └── ...
-│   └── Assets.toml
-Config.toml
-NanosWorldServer.exe
+└── my-map-assets/
+    ├── MyMapAssets/
+    │   ├── SM_Crate.uasset
+    │   ├── SM_Crate.uexp
+    │   ├── MyMap.umap
+    │   └── ...
+    ├── Thumbnails/
+    │   ├── SM_Crate.png
+    │   └── ...
+    └── Assets.toml
+Packages/
+└── my-map/
+    ├── Server/
+    │   ├── Index.lua
+    │   └── MapData.lua
+    └── Package.toml
 ```
 
+To ship the Asset Pack to a dedicated server or upload it to the Vault, use this installed folder.
 
-## Configuring your Assets.toml {/* #configuring-your-assetstoml */}
 
-After you created your `Assets.toml` in the root folder of your Asset Pack. There are some important configuration to be set.
+### Assets.toml {/* #assetstoml */}
 
-Open the `Assets.toml` in a text editor and configure `unreal_folders`, `unreal_version` and `is_plugin_content` to the correct values:
+The `Assets.toml` is written on every install, so don't edit it: change the [Asset Pack Info](#the-asset-pack-info) instead. It lists every asset of the Asset Pack, by category, with its name as key:
 
 ```toml title="Assets.toml"
-# unreal engine configurations
+[asset_pack]
+    assets_requirements = []
+
 [unreal]
-    # unreal engine folders to mount - the exact name of the root folders inside Content/ or Plugin/ used in Unreal
     unreal_folders = [
-        "MyAssetPack",
-        "MyOtherAssetPack"
+        "MyMapAssets"
     ]
-    # unreal engine version - unreal version this asset pack was compiled on
-    unreal_version =    "5.7.0"
-    # whether this asset pack was created as a plugin content
-    is_plugin_content = false
-```
+    unreal_version =        "5.7.0"
+    is_plugin_content =     false
 
-Another important section to configure is the `[assets]` one, in which you define the list of exported assets to be referenced through scripting.
-
-For example if you export a StaticMesh `SM_Cube` in a sub-folder, define them like that in your Assets.toml:
-
-```toml title="Assets.toml"
-# assets files
 [assets]
-    # ...
-
-    # static meshes
     [assets.static_meshes]
-        # Key = Path
-        SM_Cube = "MyAssetPack/MySubFolder/SM_Cube"
-        # ...
+        SM_Crate = "MyMapAssets/Props/SM_Crate"
+    # ...
 ```
 
-This way scripters can spawn your Cube Mesh like that:
+So scripts can spawn it with:
 
-```lua title="Server/Index.lua" showLineNumbers
-Prop(Vector(0, 0, 0), Rotator(0, 0, 0), "my-asset-pack::SM_Cube")
+```lua title="Server/Index.lua"
+Prop(Vector(0, 0, 0), Rotator(0, 0, 0), "my-map-assets::SM_Crate")
 ```
 
-:::tip
-
-You can use the [ADK Assets.toml Generator Tool](adk-assets-development-kit.mdx#assetstoml-generator) to generate your Assets.toml automatically!
-
-:::
+Two assets with the same name in different sub-folders get a numbered key: the second is `SM_Crate_2`. Give your assets unique names to keep their keys readable.
 
 
-## Final Considerations {/* #final-considerations */}
+### Thumbnails {/* #thumbnails */}
 
-:::caution
+On each install, every Static Mesh, Skeletal Mesh and actor Blueprint of the Asset Pack gets a 512px thumbnail with a transparent background, in the Asset Pack's `Thumbnails/` folder, named after its key (`Thumbnails/SM_Crate.png`). Spawn menus, like the Sandbox's, show them.
 
-After cooking and copying your folder, **do not** rename or delete any file/folder inside your Cooked Asset Pack folder! It will break all internal references used by your assets and may cause them to appear without materials/textures or even cause crashes.
+{/* screenshot: asset-packs/thumbnails.webp - the Sandbox spawn menu showing the Asset Pack's thumbnails */}
 
-:::
+Only new or changed assets are rendered again. To render them all, press **Regenerate Thumbnails** in the Asset Packs tab: it doesn't cook. To turn them off, uncheck **Generate Thumbnails** in the [settings](adk-assets-development-kit.mdx#settings).
+
+
+## The Asset Pack Info {/* #the-asset-pack-info */}
+
+Each Asset Pack is described by its **Asset Pack Info**, an asset in `Content/AssetPackInfo/` named after the Asset Pack. Open it with **Edit** in the Asset Packs tab, or double-click it:
+
+![An Asset Pack Info](/img/docs/adk/pack-info.webp)
+
+| Field | What it is |
+| :--- | :--- |
+| **Asset Pack Name** | The Asset Pack name. Renaming the Asset Pack Info renames the Asset Pack |
+| **Title**, **Author**, **Version** | Shown in the Vault and the Store |
+| **Assets Requirements** | Other Asset Packs this one uses content from |
+| **Unreal Folders** | The folders the Asset Pack ships |
+| **Map Packages** | One per Level of the Asset Pack, see [Maps](maps-and-levels/importing-maps.mdx#the-map-package) |
+
+The Asset Pack Info itself is never shipped.
+
+
+## Content or Plugin Folders {/* #content-or-plugin-folders */}
+
+An Asset Pack ships either folders of `Content/` or content-only plugins, never both. If you're unsure, use **Content folders**.
+
+Plugins keep each Asset Pack apart, with its own folder on disk, which helps when sharing an Asset Pack's source with other people. The ADK creates them in `Plugins/AssetPacks/<Plugin>/` on disk, and the Content Browser shows each one by its own name, next to `Content` (with **Show Plugin Content** enabled in its settings).
 
 
 ## Additional Tips {/* #additional-tips */}
 
-### Cook only what is needed {/* #cook-only-what-is-needed */}
+### Name your Assets properly {/* #name-your-assets-properly */}
 
-By default, Unreal will cook everything inside your Project. If you have too many assets, you can reduce the cooking time by selecting only the folders or maps you want to cook in the Project Settings.
-
-Enable `Cook only maps` setting and specify the list of maps in `List of maps to include in a packaged build` setting, and only those maps and the assets used by them will be cooked:
-
-![](/img/docs/importing-assets/cook-only-maps.webp)
-
-![](/img/docs/importing-assets/maps-to-cook.webp)
-
-Additionally, you can specify `Additional Asset Directories to Cook` to include other folders you want to cook:
-
-![](/img/docs/importing-assets/directories-to-cook.webp)
-
-
-### Name your assets properly {/* #name-your-assets-properly */}
-
-We highly recommend and encourage you to follow [Allar's Asset Naming Conventions](https://github.com/Allar/ue5-style-guide#1-asset-naming-conventions-) as a pattern for naming your assets and organizing your project folder.
-
-We've summarized the most common names here:
+We recommend [Allar's Asset Naming Conventions](https://github.com/Allar/ue5-style-guide#1-asset-naming-conventions-) to name your assets and organize your folders. The most common ones:
 
 | **Asset Type** | **Prefix** | **Suffix** |
 | :--- | :--- | :--- |
@@ -276,84 +210,32 @@ We've summarized the most common names here:
 | Particle | `P_` |  |
 | Sound Wave | `A_` |  |
 | Sound Cue | `A_` | `_Cue` |
-| Texture | `T_` | `_?` (see [Textures](https://github.com/Allar/ue4-style-guide#anc-textures)) |
+| Texture | `T_` | `_?` (see [Textures](https://github.com/Allar/ue5-style-guide#anc-textures)) |
 
 
-### Reduce the size of your Assets {/* #reduce-the-size-of-your-assets */}
+### Reduce the Size of your Assets {/* #reduce-the-size-of-your-assets */}
 
-Use small assets size and configure textures compression properly (big files are bad for network bandwidth). We recommend max 2048x2048 size for textures, as they will be 5MB each.
-
-
-### Creating Assets Thumbnails {/* #creating-assets-thumbnails */}
-
-It is a good practice to include thumbnails of your assets into a folder called `Thumbnails/` in the root of your Asset Pack. This is a convention as the **Sandbox** game-mode reads from it to display on Spawn Menu. Add `.jpg` with the name of the assets all in the Thumbnails folder.
-
-You can use the [ADK Thumbnail Generator Tool](adk-assets-development-kit.mdx#thumbnail-generator) to generate them!
-
-
-### Using Engine Content {/* #using-engine-content */}
-
-Avoid using **Engine Content** (i.e. Engine's Materials or Meshes). If you want to use them, we recommend copying them to your `Content/YourAssetPack/` folder, otherwise they may not be exported correctly.
-
-:::tip
-
-There are some **Engine Content** which are allowed to use, but only from the following folders _(these are already included by the base game and are safe to use)_:
-
-* `/Engine/Functions`
-* `/Engine/BasicShapes`
-* `/Engine/ArtTools`
-* `/Engine/EngineMaterials`
-
-:::
+Players download your assets when joining a server, so keep them small and set up texture compression properly. We recommend at most 2048x2048 textures, as each one is about 5MB.
 
 
 ## Troubleshooting {/* #troubleshooting */}
 
-### Common Fixes {/* #common-fixes */}
+#### The cook failed {/* #the-cook-failed */}
 
-Most of the problems can be easily fixed by trying the following steps:
+> The cook's output is in Unreal's **Output Log**: search it for `Error`. Most of the time it's an asset that fails to load or compile.
 
-#### 1. Make sure you are not copying Project Assets instead of Cooked Assets {/* #1-make-sure-you-are-not-copying-project-assets-instead-of-cooked-assets */}
+#### Assets show up without Materials or Textures {/* #assets-without-materialstextures */}
 
-> Unreal Project files are not meant to work in runtime, they must be compiled/cooked to load in-game. The cooked assets usually have the extensions: `.uasset`, `.uexp` and `.ubulk`. [See more here](#exporting--cooking-your-assets).
-
-#### 2. Make sure your [ADK is updated](adk-assets-development-kit.mdx#updating-to-a-newer-adk-version) {/* #2-make-sure-your-adk-is-updated */}
-
-> Cooking your assets with old ADK can cause incompatibilities between the Game and your Assets.
-
-#### 3. Delete `Saved/`, `Intermediate/` and `DerivedDataCache/` from your Project folder {/* #3-delete-saved-intermediate-and-deriveddatacache-from-your-project-folder */}
-
-> Sometimes it's good to try a full recook, as the Cooked assets can get corrupted by old Unreal versions.
-
-#### 4. Copy all used cooked assets folder into your Asset Pack {/* #4-copy-all-used-cooked-assets-folder-into-your-asset-pack */}
-
-> If you are trying to load a map and specified that in the Project Settings to *cook only that map*, probably it generated one or more folders inside your `Saved/Cooked/` folder. This means that **ALL** these folders and files are needed to make the map to load. So you **MUST** copy each folder in there (of course you shouldn't create an Asset Pack for the NanosWorld/ folder).
-
-#### 5. If you use Git, make sure LFS was enabled {/* #5-if-you-use-git-make-sure-lfs-was-enabled */}
-
-> If you use Git (with LFS) to upload your cooked assets and clone them in a VPS (*not a great solution*), make sure you also enabled [LFS](https://git-lfs.com/) in the VPS machine, so it clones the LFS assets locally correctly.
-
-#### 6. Verify your Unreal Engine Installation {/* #6-verify-your-unreal-engine-installation */}
-
-> It is possible you accidentally modified an Engine asset, which can cause incompatibilities with the game's cooked assets because the project will expect a different version. Verify your Unreal Engine installation in the Epic Games Launcher to ensure it is valid, then try cooking again.
-
-
-### Common Problems {/* #common-problems */}
-
-Common problems when importing assets and possible solutions:
-
-#### Assets without Materials/Textures {/* #assets-without-materialstextures */}
-
-> If you loaded the assets in-game and they don't have material (they are gray). It can be two problems: you didn't set `unreal_folders` in your Assets.toml correctly, or you modified/moved/copied the files wrongly from the Cooked folder.
+> A material or texture they use isn't in the Asset Pack. Cook again and check the list of [content nanos world won't have](#using-content-from-outside-the-pack).
 
 #### Corrupt data found, please verify your installation {/* #corrupt-data-found-please-verify-your-installation */}
 
-> If you see this error as a Popup, please make sure to retry all steps listed [here](#troubleshooting) or try cleaning up your local `NanosWorld/Server/Assets/` folder and re-downloading the files from the server.
+> The Asset Pack was cooked with an old ADK, or its files were changed after cooking. [Update the ADK](adk-assets-development-kit.mdx#updating-the-adk), cook again, and never rename or edit the installed files by hand.
 
-#### Game Crash during/after loading a custom map or custom assets {/* #game-crash-duringafter-loading-a-custom-map-or-custom-assets */}
+#### Disconnected. Failed to Load Map! {/* #disconnected-failed-to-load-map-canceled-or-failed */}
 
-> This usually happen because of corrupted or bad created assets, please make sure to retry all steps listed [here](#troubleshooting).
+> The game couldn't find the map. Make sure the Level is inside one of the Asset Pack's folders and has a [Map Package](maps-and-levels/importing-maps.mdx#the-map-package).
 
-#### Disconnected. Failed to Load Map! Canceled or Failed! {/* #disconnected-failed-to-load-map-canceled-or-failed */}
+#### Nothing helps {/* #nothing-helps */}
 
-> This error usually happens when the game couldn't find your map to load. This can be because of badly configured [Assets.toml](/core-concepts/assets.mdx#assets-pack-configuration) `unreal_folders` setting or because you copied Unreal Project files instead of Cooked files into your Asset Pack.
+> Close the editor, delete the project's `Saved/`, `Intermediate/` and `DerivedDataCache/` folders, and cook again. If you modified an Engine asset by accident, verify your Unreal Engine installation in the Epic Games Launcher.

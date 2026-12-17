@@ -1,136 +1,168 @@
 ---
 title: Assets Development Kit
-description: nanos world Assets Development Kit - ADK
+description: The official Unreal Engine project for creating, cooking and testing nanos world Asset Packs
 sidebar_position: 1
 tags: [assets]
-keywords: [SDK, ADK, assets, kit, unreal]
+keywords: [SDK, ADK, assets, kit, unreal, cook, play]
 ---
 
-How to use the nanos world Assets Development Kit - ADK
+The official Unreal Engine project for creating, cooking and testing nanos world Asset Packs
+
+The **Assets Development Kit** (ADK) is an Unreal Engine project with the same engine version and rendering settings as nanos world. It comes with the **nanos world ADK** plugin, which does the whole workflow from inside the editor:
+
+- creates and manages your [Asset Packs](importing-assets.mdx), from new or existing folders
+- cooks them and installs them in the game, with their `Assets.toml` written for you
+- turns every Level of an Asset Pack into a [Map Package](maps-and-levels/importing-maps.mdx), with its spawn points, [Props and Markers](maps-and-levels/props-and-markers.mdx)
+- renders a thumbnail of each asset, for spawn menus like the Sandbox's
+- plays your Level in nanos world with one click, on a local server with the game already connected
+
+![The ADK with the Basic map, the nanos world toolbar and the Content folders](/img/docs/adk/overview.webp)
 
 
-nanos world provides a fully configurable and ready **Unreal Project** called Assets Development Kit (ADK) to help you integrating and exporting Assets and Maps much faster.
+## Requirements {/* #requirements */}
 
-This project contains **Placeholders**, **Tools** and **Correct References** that must be used in order to create **Characters** or set proper **Physical Materials** for example.
+- Unreal Engine **5.7**, installed from the Epic Games Launcher (see [Setting Up Unreal Engine](setting-up-ue.mdx))
+- nanos world installed through Steam (the game or the Playtest)
 
 
-## Downloading Assets Development Kit {/* #downloading-assets-development-kit */}
+## Downloading the ADK {/* #downloading-the-adk */}
 
-Our ADK is uploaded on [GitHub](https://github.com/nanos-world/assets-development-kit/), please download it's latest version and extract it in your computer.
+Download the latest ADK from its [GitHub Releases](https://github.com/nanos-world/assets-development-kit/releases) and extract it somewhere in your computer. The release comes with the nanos world ADK plugin already built.
+
+:::info
+
+Cloning the repository gives you the plugin's source only. It's for changing the plugin itself, and needs Visual Studio 2022 with the **Game development with C++** workload to build it.
+
+:::
 
 
 ## Opening the Project {/* #opening-the-project */}
 
-You will find a file `NanosWorldADK.uproject` in there, just open it with Unreal Engine (make sure you have [Set Up Unreal Engine](setting-up-ue.mdx) before proceeding).
-
-The first time opening it may take some time as the initial shaders must be compiled.
+Open `NanosWorldADK.uproject`. The first time it may take a while, as all shaders must be compiled. The editor then opens the **Basic** map.
 
 
-After it finishes compiling all shaders, you can proceed to the [next step to import an asset](importing-assets.mdx) or take a look below in all available tools.
+## The Project {/* #the-project */}
+
+```folder-structure title="NanosWorldADK"
+Config/
+Content/
+├── NanosWorld/
+├── AssetPackInfo/
+└── MyMapAssets/
+Plugins/
+├── AssetPacks/
+└── NanosWorldADK/
+NanosWorldADK.uproject
+```
+
+| Folder | What it holds |
+| :--- | :--- |
+| `Config/` | Project settings matching nanos world (rendering, physics, collision) |
+| `Content/NanosWorld/` | nanos world's own content, with the same paths as in the game, and the Basic map |
+| `Content/AssetPackInfo/` | The [Asset Pack Info](importing-assets.mdx#the-asset-pack-info) of each of your Asset Packs |
+| `Content/<Folder>/` | Your Asset Packs' folders |
+| `Plugins/AssetPacks/` | Asset Packs made as content-only plugins, created with the first one |
+| `Plugins/NanosWorldADK/` | The nanos world ADK plugin |
 
 
-## Special Attention {/* #special-attention */}
+### nanos world Content {/* #nanos-world-content */}
 
-Please do not **MODIFY**, **DELETE**, **CREATE** or **COPY** any file inside `NanosWorld/` folder, otherwise the ADK will not work properly. Also make sure you DO NOT modify them unintentionally! If asked to save any modified file in there, cancel it! All references must use `NanosWorld/` the way they are.
+`Content/NanosWorld/` has nanos world's own assets: use them freely in your Levels, Materials and Blueprints. The game always uses its own copy, so this folder is **read-only** and never part of an Asset Pack. `/Engine/` content is read-only for the same reason.
 
-`NanosWorld/` folder has some Assets which you can use to reference **your** assets and make the export keep the correct references when using them in-game.
+Some of them you should always use:
 
-
-## Updating to a newer ADK version {/* #updating-to-a-newer-adk-version */}
-
-To update your Unreal project to a newer Assets Development Kit version, you just need to download the newest version from GitHub and extract/paste it over the existing project, overriding **all** files.
-
-:::caution
-
-It is recommended to backup your settings at `Config/` folder because they will be overridden in cases you modified it. Usually it's better to manually reapply your modified settings into the new Project settings after the updates.
-
-:::
+- **Physical Materials** (`NanosWorld/MaterialLibrary/PhysicalMaterials/`): set them in your Materials, so nanos world knows the surface and plays the right hit and footstep sounds. See [Static Meshes](static-meshes/static-meshes.mdx#setting-the-physical-material).
+- **Mannequin Skeleton** (`NanosWorld/Characters/Common/SKEL_Mannequin`): the skeleton of the <Classes.Character />. It's the same as Unreal Engine's default Mannequin, see [Characters Meshes](skeletal-meshes/characters-meshes.mdx).
 
 
-## Tools available in the ADK project {/* #tools-available-in-the-adk-project */}
+## The nanos world Toolbar {/* #the-nanos-world-toolbar */}
 
-Here's a list of all tools and blueprints which you can use to speed up and help creating assets:
+Next to Unreal's own Play button, the **nanos world** toolbar has everything you need day to day:
 
-* [Placeholder Blueprints `NanosWorld/Blueprints/Placeholders/`](adk-assets-development-kit#placeholder-blueprints)
-* [Lua Code Generator `NanosWorld/Blueprints/Utility/WBP_LuaCodeGenerator`](adk-assets-development-kit#lua-code-generator)
-* [Assets.toml Generator `NanosWorld/Blueprints/Utility/WBP_AssetsTomlGenerator`](adk-assets-development-kit#assetstoml-generator)
-* [Sun & Sky Actor `NanosWorld/Blueprints/World/BP_SunSky`](adk-assets-development-kit#sun--sky-actor)
-* [Physical Materials `NanosWorld/MaterialLibrary/PhysicalMaterials/`](adk-assets-development-kit#physical-materials)
-* [Mannequin Skeleton `NanosWorld/Characters/Common/SKEL_Mannequin`](adk-assets-development-kit#mannequin-skeleton)
-* [Thumbnail Generator `NanosWorld/Blueprints/Utility/ThumbnailGenerator`](adk-assets-development-kit#thumbnail-generator)
+![The nanos world toolbar](/img/docs/adk/toolbar.webp)
 
-### Placeholder Blueprints {/* #placeholder-blueprints */}
-#### `NanosWorld/Blueprints/Placeholders/` {/* #nanosworldblueprintsplaceholders */}
+| Button | What it does |
+| :--- | :--- |
+| **Play** | Cooks the open Level's Asset Pack, installs it, starts a local server with the Level and opens the game connected to it. See [Testing with Play](#testing-with-play) |
+| **Stop** | Cancels the cook, or stops the server and the game |
+| **+** | Creates a new [Asset Pack](importing-assets.mdx#creating-an-asset-pack) |
+| **⋮** | Opens the **Asset Packs** tab and the **Settings** |
 
-![Placeholder Blueprints overview](/img/docs/adk-01.webp)
+The dot next to the logo shows what's happening: cooking, starting the server, or running. Hover it to see the details, e.g. how many errors the server logged.
 
-You can use the **Placeholder Blueprints** to set Spawn Positions of **Vehicles**, **Weapons**, **Characters** and **Props**. This works only to help you generating a Lua code with spawn positions after all. These Blueprints aren't cooked with the map. Use the [Lua Code Generator](adk-assets-development-kit#lua-code-generator) to generate the Lua script with all spawn locations.
 
-### Lua Code Generator {/* #lua-code-generator */}
-#### `NanosWorld/Blueprints/Utility/WBP_LuaCodeGenerator` {/* #nanosworldblueprintsutilitywbp-luacodegenerator */}
+## Testing with Play {/* #testing-with-play */}
 
-![Lua Code Generator Widget](/img/docs/adk-02.webp)
+With a Level of your Asset Pack open, press **Play**. The ADK will:
 
-**Lua Code Generator** is an **Editor Utility Widget** which scans the map which is currently loaded in your Unreal and generate a list of spawn code with exact Location and Rotation for every [Placeholder Blueprint](adk-assets-development-kit#placeholder-blueprints) you had spawned.
+1. Check the Asset Pack for content nanos world doesn't have, which would show up invisible or broken in game.
+2. Save and cook the Asset Pack, and the local Asset Packs it requires.
+3. Install it in the game's `Server/Assets/` and `Server/Packages/`.
+4. Start a local server with your Level and open the game connected to it.
 
-To open it, right click on it and press **Run Editor Utility Widget**:
+While cooking or starting, the Play button spins. Once the server is running it becomes **Reload**: change anything, press it again, and the Asset Pack is cooked, installed and reloaded on the running server, the game reconnecting by itself.
 
-![](/img/docs/adk-03.webp)
+![The toolbar while cooking, and with the server running](/img/docs/adk/toolbar-states.webp)
 
-### Assets.toml Generator {/* #assetstoml-generator */}
-#### `NanosWorld/Blueprints/Utility/WBP_AssetsTomlGenerator` {/* #nanosworldblueprintsutilitywbp-assetstomlgenerator */}
+If the open Level isn't in an Asset Pack, Play asks to create one. An Asset Pack without Levels (only props or characters) is played on a blank map, with the Asset Pack loaded.
 
-![](/img/docs/adk-04.webp)
+The server's output goes to Unreal's **Output Log**, under `LogNanosWorldServer`.
 
-This is an **Editor Utility Widget** which scans a folder (determined by the TextBox) and generates the configuration for an Assets.toml with all Assets in the folder \(which can be used in nanos world\).
-
-### Sun & Sky Actor {/* #sun--sky-actor */}
-#### `NanosWorld/Blueprints/World/BP_SunSky` {/* #nanosworldblueprintsworldbp-sunsky */}
-
-This is a pre-configured **Sun & Sky Blueprint** which can be used and easily replaced by nanos world Official Sky with `Sky.Spawn()`. This is useful to get an approximate result of how the light will look like in-game if you decide to Spawn the Default Sun.
-
-:::info
-
-**Note:** Overriding the Sun through Scripting with `Sky.Spawn()`, will respawn the Sun actor, which means no configuration did on the Sun & Sky actor will persist.
-
-Example: Light Intensity, Color, Post Process and other configuration will be lost.
-
-:::
-
-### Physical Materials {/* #physical-materials */}
-#### `NanosWorld/MaterialLibrary/PhysicalMaterials/` {/* #nanosworldmateriallibraryphysicalmaterials */}
-
-![](/img/docs/adk-05.webp)
-
-If you are creating a **Material**, you can \(and should\) use these **Physical Materials** do integrate better with nanos world. Using these Physical Materials will allow nanos world recognize which type of surface your Prop/Object is, giving it the proper auto-generated Hit or Footstep sound.
+{/* screenshot: adk/play-in-game.webp - nanos world running the Level just played, the editor behind it */}
 
 :::caution
 
-DO NOT **modify** or **rename** any Physical Materials, only use by referencing them in your Materials.
+Only one server can use a port. If another nanos world server (one you opened yourself) is already running on the same port, Play stops and tells you: close it, or change the **Server Port** in the settings.
 
 :::
 
-### Mannequin Skeleton {/* #mannequin-skeleton */}
-#### `NanosWorld/Characters/Common/SKEL_Mannequin` {/* #nanosworldcharacterscommonskel-mannequin */}
 
-To be able to create Skeletal \(Character\) Meshes which work with our [Character](/scripting-reference/classes/character.mdx) class, you must set your Skeletal Mesh to use our **Mannequin Skeleton**. This Skeleton is the same as Unreal Engine 5 default Mannequin, so any Skeletal Mesh which uses UE4's Mannequin Skeleton will work for us!
+## The Asset Packs Tab {/* #the-asset-packs-tab */}
 
-To change a Skeletal Mesh's Skeleton: right click on it &gt;&gt; Skeleton &gt;&gt; Assign Skeleton and change it to our `SKEL_Mannequin`.
+Open it in **⋮ → Asset Packs**. It lists every Asset Pack of the project, with its Unreal Folders, Map Packages and whether it's installed in the game:
 
-![](/img/docs/adk-06.webp)
+![The Asset Packs tab](/img/docs/adk/asset-packs-tab.webp)
 
-### Thumbnail Generator {/* #thumbnail-generator */}
-#### `NanosWorld/Blueprints/Utility/ThumbnailGenerator` {/* #nanosworldblueprintsutilitythumbnailgenerator */}
+| Button | What it does |
+| :--- | :--- |
+| **Play** | Plays the Asset Pack, on its first Level |
+| **Cook & Install** | Cooks the Asset Pack (and the local Asset Packs it requires) and installs it in the game, without starting anything |
+| **Regenerate Thumbnails** | Renders all [thumbnails](importing-assets.mdx#thumbnails) of the installed Asset Pack again, without cooking |
+| **Browse** | Selects the Asset Pack's folders in the Content Browser |
+| **Edit** | Opens the [Asset Pack Info](importing-assets.mdx#the-asset-pack-info) |
+| **Show installed** | Opens the installed Asset Pack in the game's `Server/Assets/` |
 
-We've shipped a **Thumbnail Generator** tool to help you generating `.jpg` images of your assets. To use that, just open **ThumbnailGenerator** level and hit Play. Then you will be able to define a folder for search the assets \(currently only Static and Skeletal Meshes are supported\) and a folder to save the images \(.jpg\). You can optionally keep the directory hierarchy in the output folder or save all images in the same folder. Once you hit **Generate**, it will start loading all assets and taking a photo from them.
 
-:::info
+## Settings {/* #settings */}
 
-**Note:** this may be a slow process depending if your assets were already compiled previously.
+Open them in **⋮ → Settings...** (or **Edit → Editor Preferences → Plugins → nanos world ADK**):
 
-It is also recommended to generate the Thumbnails twice, so you grant they will be saved in the max quality possible.
+| Setting | What it's for |
+| :--- | :--- |
+| **Steam App** | Which nanos world to play with, the game or the Playtest. It must be the one you run in Steam |
+| **Game Folder Override** | The game's folder, if it isn't found through Steam |
+| **Server Port** | The test server's port (`7777` by default) |
+| **Game Mode** | The game-mode Package the test server loads, e.g. `sandbox`. Leave empty to load only the map |
+| **Map for Packs without Level** | The map played for Asset Packs without a Level of their own |
+| **Launch Game** | Opens the game connected to the test server once it has started |
+| **Generate Thumbnails** | Renders the [thumbnails](importing-assets.mdx#thumbnails) of the Asset Pack on each install |
+
+![The nanos world ADK settings](/img/docs/adk/settings.webp)
+
+
+## Updating the ADK {/* #updating-the-adk */}
+
+Download the newest release and extract it over your project, overriding **all** files. Your Asset Packs (`Content/AssetPackInfo/` and your own folders) are kept.
+
+:::caution
+
+The project's settings in `Config/` are overridden too. If you changed any, back them up and apply them again after updating.
 
 :::
 
-![](/img/docs/adk-07.webp)
+Always cook with the latest ADK: assets cooked with an old version can be incompatible with the game.
 
+
+## Extending the ADK {/* #extending-the-adk */}
+
+Other editor plugins, your own or community ones like [Forge](/assets-modding/forge/setup.mdx), can live in the same project and build on the ADK. See [Extending the ADK](extending-the-adk.mdx).

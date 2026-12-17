@@ -153,12 +153,12 @@ After it's converted, save everything and you can delete the old Skeleton (which
 
 ## Exporting the Assets {/* #exporting-the-assets */}
 
-The Exporting process follows the usual process of exporting assets to nanos world. Please follow the [Importing Custom Assets](/assets-modding/creating-assets/importing-assets.mdx) Guide.
+Press **Cook & Install** on your Asset Pack in the ADK's Asset Packs tab, see [Cook & Install](/assets-modding/creating-assets/importing-assets.mdx#cook--install). The `Assets.toml` is written for you, with the mesh's name as its key.
 
 
 ### Using the Skeletal Mesh in a Character through Scripting {/* #using-the-skeletal-mesh-in-a-character-through-scripting */}
 
-After exporting and configuring your Assets.toml correctly, the last step is to use it! For that, you just need to use it’s Key you configured in the Assets.toml in the last step (e.g. `my-asset-pack::MESH_PC_00`):
+The last step is to use it! Reference it by your Asset Pack's name and the mesh's name (e.g. `my-asset-pack::MESH_PC_00`):
 
 ```lua title="Server/Index.lua" showLineNumbers
 local char = Character(Vector(0, 300, 100), Rotator(), "my-asset-pack::MESH_PC_00")

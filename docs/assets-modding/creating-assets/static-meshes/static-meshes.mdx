@@ -23,20 +23,18 @@ Please refer to [Unreal Engine Static Mesh Documentation](https://dev.epicgames.
 
 :::tip Prerequisites
 
-Before proceeding, please make sure you read [Creating & Importing Assets](/assets-modding/creating-assets/importing-assets.mdx) Guide.
+Before proceeding, please make sure you read the [Creating Asset Packs](/assets-modding/creating-assets/importing-assets.mdx) guide.
 
 :::
 
 For this example, we are going to import this [Money Set](https://sketchfab.com/3d-models/money-set-afcb0e5720ad40a98797507861aa371f) meshes into nanos world. We've downloaded and extracted it, and identified the .FBXs and .PNGs to be imported.
 
-The first step is creating a new folder at the root of your [Assets Development Kit](/assets-modding/creating-assets/adk-assets-development-kit.mdx) Project, we will call it `money-pack/`. This will be our Asset Pack folder, all files must be imported inside this folder:
-
-![](/img/docs/static-meshes/creating-folder.webp)
+The first step is [creating an Asset Pack](/assets-modding/creating-assets/importing-assets.mdx#creating-an-asset-pack) in the [Assets Development Kit](/assets-modding/creating-assets/adk-assets-development-kit.mdx): we'll call it `money-pack`, with a new folder `MoneyPack/`. All files must be imported inside this folder.
 
 
 ## Importing the Textures {/* #importing-the-textures */}
 
-Then, let's import the textures. For that, we can just drag'n drop them inside our `money-pack/` folder:
+Then, let's import the textures. For that, we can just drag'n drop them inside our `MoneyPack/` folder:
 
 ![](/img/docs/static-meshes/importing-textures.webp)
 
@@ -165,55 +163,22 @@ For that, open your Static Mesh and in Details panel search for `Lod Settings ->
 This way Unreal auto generates LODs which are changed during gameplay to reduce the quality of the distant meshes and improve the performance!
 
 
-### Generating Thumbnails {/* #generating-thumbnails */}
-
-Thumbnails are conventionally used on [Sandbox](https://github.com/nanos-world/nanos-world-sandbox/) game-mode to display assets properly on it's Spawn Menu.
-
-For that to work, you just need to take pictures of your meshes and put the `.JPG` with the exact asset name inside a `Thumbnails/` folder at the root of your Asset Pack.
-
-You can use the [ADK Thumbnail Generator](/assets-modding/creating-assets/adk-assets-development-kit.mdx#thumbnail-generator) to generate them for you! For that open the **ThumbnailGenerator** map:
-
-![](/img/docs/static-meshes/thumbnails-map.webp)
-
-Press **Play** and configure the settings. In Search Folder you must set the folder of your asset pack: `money-pack` and in Output Folder you set the full path of the folder you want to export it, e.g. `D:/money-pack/Thumbnails`.
-
-![](/img/docs/static-meshes/thumbnails-configure.webp)
-
-And press Generate! If you go to your output folder you will find all `.JPG` generated for your assets:
-
-![](/img/docs/static-meshes/thumbnails-generated.webp)
-
-Now you just copy that folder inside your Asset Pack!
-
-
 ## Exporting the Assets {/* #exporting-the-assets */}
 
-After you completed all steps, you can export them into nanos world! Please refer to [Exporting & Cooking your Assets](/assets-modding/creating-assets/importing-assets.mdx#exporting--cooking-your-assets) docs page before proceeding.
+After you completed all steps, press **Cook & Install** on `money-pack` in the [Asset Packs tab](/assets-modding/creating-assets/adk-assets-development-kit.mdx#the-asset-packs-tab). The ADK cooks the Asset Pack, installs it in the game and writes its `Assets.toml`, with each mesh as a key:
 
-
-## Configuring the Asset Pack {/* #configuring-the-asset-pack */}
-
-After you cooked your assets and copied the generated folder into your server's `Assets/` directory. It's time to configure the Asset Pack! For that please refer to [Configuring your Assets.toml](/assets-modding/creating-assets/importing-assets.mdx#configuring-your-assetstoml) docs page before proceeding.
-
-Now that you created your Assets.toml and configured the unreal settings, make sure you set up your Static Meshes properly in the `[assets.static_meshes]` category, like that:
-
-```toml
-# static meshes
+```toml title="Assets.toml"
 [assets.static_meshes]
-    SM_MoneyRoll = "SM_MoneyRoll"
-    SM_MoneyStack = "SM_MoneyStack"
+    SM_MoneyRoll = "MoneyPack/SM_MoneyRoll"
+    SM_MoneyStack = "MoneyPack/SM_MoneyStack"
 ```
 
-This way we can reference them through scripting and also we can test it on Sandbox game-mode!
+It also renders a [thumbnail](/assets-modding/creating-assets/importing-assets.mdx#thumbnails) of each mesh, shown in the Sandbox's Spawn Menu. Scripts can now spawn them as `money-pack::SM_MoneyRoll`.
 
 
 ## Time to Test! {/* #time-to-test */}
 
-After your configured your `Assets.toml`, it's time to test it!
-
-Open nanos world, start a new game on Sandbox and add your new created Asset Pack to the **assets** list to be loaded:
-
-![](/img/docs/static-meshes/new-game.webp)
+Press **Play** on `money-pack` in the Asset Packs tab: the Asset Pack has no Level, so the ADK starts a local server on a blank map, with the Sandbox game-mode and your Asset Pack loaded, and opens the game connected to it.
 
 When you hop in, open the Spawn Menu, under `Props -> All Props` you will find your static meshes in there!
 

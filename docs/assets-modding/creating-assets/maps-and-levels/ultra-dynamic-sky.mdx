@@ -127,15 +127,7 @@ Only place **one** `Ultra_Dynamic_Sky` and **one** `Ultra_Dynamic_Weather` actor
 
 If you want to use your own customized Ultra Dynamic Sky, or a different version than the game's, you must cook it and ship it in your Asset Pack. When an Asset Pack containing the `UltraDynamicSky` folder is loaded, it replaces the game's version for everyone on that server, and <StaticClasses.Sky /> uses it too.
 
-To ship it, cook the `UltraDynamicSky` folder together with your Map and add it to your Asset Pack's `unreal_folders`, next to your Map folder:
-
-```toml title="Assets/my-map/Assets.toml"
-[unreal]
-    unreal_folders = [ "MyMap", "UltraDynamicSky" ]
-    is_plugin_content = false
-```
-
-Your Asset Pack folder will look like this:
+To ship it, add the `UltraDynamicSky` folder to your Map's Asset Pack: right-click it in the Content Browser and choose **Add to Asset Pack** (or add it to the **Unreal Folders** of the Asset Pack's [Asset Pack Info](/assets-modding/creating-assets/importing-assets.mdx#the-asset-pack-info)). On the next [Cook & Install](/assets-modding/creating-assets/importing-assets.mdx#cook--install) it's cooked with your Map, and your installed Asset Pack will look like this:
 
 ```
 Assets/

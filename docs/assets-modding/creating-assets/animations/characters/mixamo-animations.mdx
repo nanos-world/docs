@@ -88,11 +88,9 @@ Please before proceeding, make sure you read and downloaded our [Assets Developm
 
 Now you just need to import it into your Unreal Engine Project! We are going to import it into our ADK to create a new Asset Pack with the animations we imported!
 
-### Create a new Asset Pack folder {/* #create-a-new-asset-pack-folder */}
+### Create a new Asset Pack {/* #create-a-new-asset-pack-folder */}
 
-We are calling it `AwesomeMixamoAnimations`:
-
-![](/img/docs/tutorials/mixamo-12.webp)
+[Create an Asset Pack](/assets-modding/creating-assets/importing-assets.mdx#creating-an-asset-pack) called `awesome-mixamo-animations`, with a new folder `AwesomeMixamoAnimations`.
 
 ### Drag the Animation file into Unreal {/* #drag-the-animation-file-into-unreal */}
 
@@ -116,41 +114,13 @@ If you double click it you will be able to see it working!
 
 ![](/img/docs/tutorials/mixamo-15.webp)
 
-## Step 8: Exporting the animation from Unreal {/* #step-8-exporting-the-animation-from-unreal */}
+## Step 8: Cooking and Installing the Animations {/* #step-8-exporting-the-animation-from-unreal */}
 
-:::tip
+Press **Cook & Install** on `awesome-mixamo-animations` in the ADK's Asset Packs tab. The ADK cooks the animations, installs the Asset Pack in the game and writes its `Assets.toml`, see [Cook & Install](/assets-modding/creating-assets/importing-assets.mdx#cook--install).
 
-For more information on how to use **ADK** or Export Content in a faster way, please check [Assets Development Kit](/assets-modding/creating-assets/adk-assets-development-kit.mdx) and [Importing Assets](/assets-modding/creating-assets/importing-assets.mdx)!
+## Step 9: Using your Animations {/* #step-10-using-your-animations */}
 
-:::
-
-Select **Platforms ➡ Cook Content ➡ Cook Content**, it will start cooking your assets. See [Exporting & Cooking your Assets](/assets-modding/creating-assets/importing-assets.mdx#exporting--cooking-your-assets) for more details (the screenshots below show the older Unreal Engine 4 flow).
-
-![](/img/docs/tutorials/mixamo-16.webp)
-
-![](/img/docs/tutorials/mixamo-17.webp)
-
-## Step 9: Creating your nanos world Asset Pack {/* #step-9-creating-your-nanos-world-asset-pack */}
-
-Wait the Packaging to finish!
-
-![](/img/docs/tutorials/mixamo-18.webp)
-
-Now that we have the compiled assets, we already can use it in nanos world! For that we will need to create an Asset Pack!
-
-![](/img/docs/tutorials/mixamo-19.webp)
-
-:::tip
-
-Please take a look into [Importing Assets](/assets-modding/creating-assets/importing-assets.mdx#exporting--cooking-your-assets) for how to create an Asset Pack.
-
-We are not going to cover all aspects of creating Asset Packs here for avoiding redundant information in the docs!
-
-:::
-
-## Step 10: Using your animations! {/* #step-10-using-your-animations */}
-
-After exported and created your Asset Pack, you will be able to use them in code like that!
+Once installed, you can use them in code like that:
 
 ```lua showLineNumbers
 local my_character = Character()

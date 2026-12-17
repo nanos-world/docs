@@ -1,0 +1,106 @@
+---
+title: Extending the ADK
+description: Build your own editor tools on top of the ADK, with its public C++ API
+sidebar_position: 10
+tags: [assets]
+keywords: [ADK, plugin, extension, api, c++, forge]
+---
+
+Build your own editor tools on top of the ADK, with its public C++ API
+
+Other Unreal editor plugins can live in the ADK project and extend it: add files and data to Map Packages, generate content before cooking, react to installs, or add entries to the nanos world menus. This is how community tools like [Forge](/assets-modding/forge/setup.mdx) integrate with it.
+
+:::info
+
+This page is for C++ plugin developers. To create assets, you don't need any of it.
+
+:::
+
+
+## Setting up your Plugin {/* #setting-up-your-plugin */}
+
+Put your plugin in the project's `Plugins/` folder, with an **Editor** module loaded at `PostEngineInit`, and depend on the ADK plugin:
+
+```json title="MyTool.uplugin"
+"Modules": [
+	{ "Name": "MyTool", "Type": "Editor", "LoadingPhase": "PostEngineInit" }
+],
+"Plugins": [
+	{ "Name": "NanosWorldADK", "Enabled": true }
+]
+```
+
+```csharp title="MyTool.Build.cs"
+PrivateDependencyModuleNames.Add("NanosWorldADKEditor");
+```
+
+The API is in `Plugins/NanosWorldADK/Source/NanosWorldADKEditor/Public/`.
+
+
+## The API {/* #the-api */}
+
+`NanosWorldADK.h` has the entry point, `FNanosWorldADK`:
+
+| Member | What it's for |
+| :--- | :--- |
+| `OnPrepareCook()` | Called before a cook or Play saves and cooks the Asset Packs: generate or update their content here, so it's cooked too |
+| `OnGenerateMapPackage()` | Called for each Map Package being generated: add custom data, Lua or files of your own |
+| `OnPackInstalled()` | Called for each Asset Pack installed in the game, with its `Server/Assets/<pack-name>` folder |
+| `OnFinished()` | Called when a cook, Cook & Install or Play ends, successful or not |
+| `PlayLevel()`, `CookPack()`, `CanStart()` | Play an Asset Pack on a Level, or cook and install it |
+| `OptionsMenuName` | The name of the nanos world toolbar's **⋮** menu |
+
+The other public headers give you the data:
+
+| Header | What it has |
+| :--- | :--- |
+| `AssetPacks/NanosAssetPack.h` | `FNanosAssetPack`: finding Asset Packs (`FindAll`, `FindByName`, `FromPackageName`), their folders, assets and requirements |
+| `AssetPacks/NanosAssetPackInfo.h` | `UNanosAssetPackInfo`, the Asset Pack Info asset |
+| `MapPackages/NanosMapPackage.h` | `FNanosMapPackage`: Map Packages, a Level's content (Player Starts, Props, Markers), and `GetAssetReferences`, the `pack::key` scripts use for each asset |
+| `MapPackages/NanosMapActors.h` | The `ANanosWorldProp` and `ANanosWorldMarker` actors |
+
+
+## Adding to Map Packages {/* #adding-to-map-packages */}
+
+```cpp title="MyToolModule.cpp"
+FNanosWorldADK::OnGenerateMapPackage().AddLambda([](const FNanosMapPackageContext& Context, FNanosMapPackageExtension& Extension)
+{
+	Extension.AddCustomData(TEXT("shops"), TEXT("3"));
+	Extension.AddMapDataLua(TEXT("Package.Require(\"Shops.lua\")"));
+	Extension.AddFile(TEXT("Server/Shops.lua"), TEXT("-- spawned by My Tool"));
+});
+```
+
+The context has the Asset Pack, the Map Package, the Level's content and the asset references. Each method adds to what the ADK generates, never replaces it:
+
+- `AddCustomData` adds a `[custom_data]` entry to the `Package.toml`
+- `AddMapDataLua` adds Lua inside `MapData.lua`, before `MapData` is exported
+- `AddFile` adds a file to the Map Package
+- `AddWarning` reports a problem in the Output Log
+
+`AddCustomData` and `AddFile` return `false` instead of replacing a key or file the Asset Pack Info or another plugin added. The ADK's own files (`Package.toml`, `Server/MapData.lua`) and the creator's `Server/Index.lua` can't be replaced.
+
+
+## Adding Entries to the Menus {/* #adding-entries-to-the-menus */}
+
+```cpp title="MyToolModule.cpp"
+UToolMenus::RegisterStartupCallback(FSimpleMulticastDelegate::FDelegate::CreateLambda([this]()
+{
+	FToolMenuOwnerScoped OwnerScoped(this);
+
+	UToolMenu* Menu = UToolMenus::Get()->ExtendMenu(FNanosWorldADK::OptionsMenuName);
+	FToolMenuSection& Section = Menu->FindOrAddSection(TEXT("MyTool"), INVTEXT("My Tool"));
+	Section.AddMenuEntry(TEXT("DoSomething"), INVTEXT("Do Something"), INVTEXT("Does something useful"), FSlateIcon(), FUIAction(FExecuteAction::CreateLambda([]() { /* ... */ })));
+}));
+```
+
+{/* screenshot: extending/menu-entry.webp - the nanos world ⋮ menu with a section added by another plugin */}
+
+Add `ToolMenus` to your module's dependencies. The same works for the Content Browser folder menu (`ContentBrowser.FolderContextMenu`) and the actor context menu (`LevelEditor.ActorContextMenu`), where the ADK uses the `NanosWorld` section.
+
+On shutdown, call `UToolMenus::UnregisterOwner(this)` and remove your delegates.
+
+
+## Missing Something? {/* #missing-something */}
+
+If your plugin needs something the API doesn't have, [open an issue](https://github.com/nanos-world/assets-development-kit/issues) describing it, so it can be added instead of copying the ADK's code.
