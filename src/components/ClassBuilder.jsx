@@ -592,7 +592,7 @@ export const FunctionParametersDeclaration = ({ parameters, include_default = tr
 								<td><code>{ GetParameterName(value) }</code></td>
 								{ include_default ?
 									<td style={{ whiteSpace: "pre" }}>
-										{ value.default != null ? value.default.split("\n").map((line) =>
+										{ value.default != null ? (value.default === "" ? '""' : value.default).split("\n").map((line) =>
 											<><code>{line}</code><br/></>) :
 											<span class="subtle-description"> <Translate id="api.required_parameter">Required parameter</Translate> </span>
 										}
@@ -698,7 +698,7 @@ const MemberParametersList = ({ parameters, title, show_inline_keys = false }) =
 							<td>{ SplitTypesByOr(value.type) }</td>
 							<td class="table-description">
 								{ GetParameterDescription(value, show_inline_keys) }
-								{ value.default != null ? <span className="api-default"><span className="api-default-label"><Translate id="api.table.default">Default</Translate></span> <code>{ value.default }</code></span> : null }
+								{ value.default != null ? <span className="api-default"><span className="api-default-label"><Translate id="api.table.default">Default</Translate></span> <code>{ value.default === "" ? '""' : value.default }</code></span> : null }
 							</td>
 						</tr>
 						{ !show_inline_keys && HasTableKeys(value) ? <MemberTableKeysRow value={ value } columns={ 3 } /> : null }
