@@ -14,16 +14,13 @@ tags: [class]
 local my_light = Light(
     Vector(-152, 245, 115),
     Rotator(0, 90, 90), -- Relevant only for Rect and Spot light types
-    Color(1, 0, 0), -- Red Tint
-    LightType.Point, -- Point Light type
-    100, -- Intensity
-    250, -- Attenuation Radius
-    44, -- Cone Angle (Relevant only for Spot light type)
-    0, -- Inner Cone Angle Percent (Relevant only for Spot light type)
-    5000, -- Max Draw Distance (Good for performance - 0 for infinite)
-    true, -- Whether to use physically based inverse squared distance falloff, where Attenuation Radius is only clamping the light's contribution. (Spot and Point types only)
-    true, -- Cast Shadows?
-    true -- Enabled?
+    {
+        color = Color(1, 0, 0), -- Red Tint
+        light_type = LightType.Point,
+        intensity = 100,
+        max_draw_distance = 5000, -- Good for performance, 0 for infinite
+        cast_shadows = true,
+    } -- Any option left out uses its default value
 )
 ```
 

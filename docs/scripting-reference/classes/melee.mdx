@@ -11,15 +11,10 @@ tags: [class]
 ## 🎒 Examples {/* #examples */}
 
 ```lua title="Server/Index.lua" showLineNumbers
-local crowbar = Melee(
-  Vector(-900, 185, 215),
-  Rotator(0, 90, 90),
-  "nanos-world::SM_Crowbar_01",
-  CollisionType.Normal,
-  true,
-  HandlingMode.SingleHandedMelee,
-  ""
-)
+local crowbar = Melee(Vector(-900, 185, 215), Rotator(0, 90, 90), "nanos-world::SM_Crowbar_01", {
+  collision_type = CollisionType.Normal,
+  handling_mode = HandlingMode.SingleHandedMelee,
+})
 
 crowbar:SetScale(Vector(1.5, 1.5, 1.5))
 crowbar:AddAnimationCharacterUse("nanos-world::AM_Mannequin_Melee_Slash_Attack")

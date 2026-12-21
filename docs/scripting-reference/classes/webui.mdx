@@ -30,25 +30,13 @@ Proprietary Codecs like **MPEG-4** (.mp4), **H.264**, **H.265** and **AAC** are 
 
 ```lua title="Client/Index.lua" showLineNumbers
 -- Loading a local file
-local my_ui = WebUI(
-    "Awesome UI",            -- Name
-    "file://UI/index.html",  -- Path relative to this package (Client/)
-    WidgetVisibility.Visible  -- Is Visible on Screen
-)
+local my_ui = WebUI("Awesome UI", "file://UI/index.html") -- Path relative to this package (Client/)
 
 -- Loading a Web URL
-local my_browser = WebUI(
-    "Awesome Site",          -- Name
-    "https://nanos-world.com",   -- Web's URL
-    WidgetVisibility.Visible  -- Is Visible on Screen
-)
+local my_browser = WebUI("Awesome Site", "https://nanos-world.com")
 
 -- Loading a local file from other package
-local my_ui = WebUI(
-    "Awesome Other UI",      -- Name
-    "file://other-package/Client/UI/index.html",
-    WidgetVisibility.Visible  -- Is Visible on Screen
-)
+local my_ui = WebUI("Awesome Other UI", "file://other-package/Client/UI/index.html")
 ```
 
 
@@ -56,7 +44,13 @@ local my_ui = WebUI(
 
 ```lua title="Client/Index.lua" showLineNumbers
 -- Spawns a WebUI hidden from the screen, not transparent, not auto resized and with size of 500x500
-local my_ui = WebUI("Awesome Site", "https://nanos-world.com", WidgetVisibility.Hidden, false, false, 500, 500)
+local my_ui = WebUI("Awesome Site", "https://nanos-world.com", {
+    visibility = WidgetVisibility.Hidden,
+    is_transparent = false,
+    auto_resize = false,
+    width = 500,
+    height = 500,
+})
 
 -- Spawns a StaticMesh (can be any mesh)
 local static_mesh = StaticMesh(Vector(0, 0, 100), Rotator(), "nanos-world::SM_Cube")
@@ -82,7 +76,7 @@ tv:SetMaterialFromWebUI(tv_ui)
 local tv_sound = tv_ui:SpawnSound(tv:GetLocation(), false, 1, 400, 3600, AttenuationFunction.Linear)
 
 -- Attaches the Sound to the TV so it follows the mesh
-tv_sound:AttachTo(tv, AttachmentRule.SnapToTarget, "", 0)
+tv_sound:AttachTo(tv, AttachmentRule.SnapToTarget, "", { lifespan_when_detached = 0 })
 ```
 
 :::tip

@@ -33,7 +33,9 @@ my_weap:Subscribe("Fire", function(weapon, shooter)
     local spawn_location = shooter:GetLocation() + Vector(0, 0, 40) + forward_vector * Vector(200)
 
     -- CollisionType.StaticOnly makes the teapots only collide with the world, so they don't hit the shooter
-    local prop = Prop(spawn_location, control_rotation, "nanos-world::SM_TeaPot_Interior", CollisionType.StaticOnly)
+    local prop = Prop(spawn_location, control_rotation, "nanos-world::SM_TeaPot_Interior", {
+        collision_type = CollisionType.StaticOnly,
+    })
     prop:AddImpulse(forward_vector * Vector(10000), true)
 
     -- Cleans it up after 10 seconds

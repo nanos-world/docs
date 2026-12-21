@@ -12,11 +12,7 @@ tags: [class]
 
 ```lua title="Server/Index.lua" showLineNumbers
 -- Spawning a Weapon with an AK47 model
-local new_weapon = Weapon(
-    Vector(-900, 185, 215),
-    Rotator(0, 0, 0),
-    "nanos-world::SK_AK47"
-)
+local new_weapon = Weapon(Vector(-900, 185, 215), Rotator(0, 0, 0), "nanos-world::SK_AK47")
 
 -- Configures Weapon Base Settings
 new_weapon:SetAmmoSettings(30, 1000)

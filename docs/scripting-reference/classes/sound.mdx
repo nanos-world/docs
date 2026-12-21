@@ -17,20 +17,12 @@ You can also load raw `.ogg` files from disk! Please check [SpecialPath](/script
 ## 🎒 Examples {/* #examples */}
 
 ```lua title="Client/Index.lua" showLineNumbers
-local my_sound = Sound(
-    Vector(-510, 145, 63), -- Location (if a 3D sound)
-    "nanos-world::A_VR_Confirm", -- Asset Path
-    false, -- Is 2D Sound
-    true, -- Auto Destroy (if to destroy after finished playing)
-    SoundType.SFX,
-    1, -- Volume
-    1 -- Pitch
-)
+local my_sound = Sound(Vector(-510, 145, 63), "nanos-world::A_VR_Confirm") -- Location (if a 3D sound)
 ```
 
 ```lua title="Client/Index.lua" showLineNumbers
 -- Spawning a ogg sound located in a Package
-local ogg_sound = Sound(Vector(), "package://my-package/Client/awesome_beep.ogg", true)
+local ogg_sound = Sound("package://my-package/Client/awesome_beep.ogg")
 ```
 
 

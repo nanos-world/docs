@@ -310,7 +310,9 @@ Finally, in your Package’s `Index.lua`, let’s add all the required code to s
 
 ```lua title="Client/Index.lua" showLineNumbers
 -- Spawns a WebUI with the HTML file you just created
-main_hud = WebUI("Main HUD", "file://UI/index.html", WidgetVisibility.VisibleNotHitTestable)
+main_hud = WebUI("Main HUD", "file://UI/index.html", {
+    visibility = WidgetVisibility.VisibleNotHitTestable,
+})
 
 -- When LocalPlayer spawns, sets an event on it to trigger when we possess a new character. This event is only called once, see Package.Subscribe("Load") for when reloading the package
 Client.Subscribe("SpawnLocalPlayer", function(local_player)

@@ -114,16 +114,16 @@ export function GetReturnList(return_list) {
 	return return_list.map((return_data) => SplitTypesByOr(return_data.type)).reduce((prev, next) => [prev, ", ", next]);
 }
 
-// Gets a Return description
-export function GetReturnDescription(return_data, show_inline_keys = true) {
+// Gets a Return description, with its table or callback format in a "with this format" tooltip when use_tooltips (member cards show it in a row under the value instead)
+export function GetReturnDescription(return_data, use_tooltips = true) {
 	return <>
 		{ return_data.name || return_data.description || return_data.table_properties || return_data.table_properties_custom ?
 			<>
 				{[
 					return_data.description || return_data.name,
-					return_data.table_properties && show_inline_keys ? <InlineTablePropertiesDeclaration table_properties={return_data.table_properties} /> : null,
-					return_data.function_parameters ? <InlineFunctionNameDeclaration function_parameters={return_data.function_parameters} /> : null,
-					return_data.table_properties_custom ? <InlineTablePropertiesDeclaration table_properties_custom={return_data.table_properties_custom} /> : null,
+					return_data.table_properties && use_tooltips ? <InlineTablePropertiesDeclaration table_properties={return_data.table_properties} /> : null,
+					return_data.function_parameters && use_tooltips ? <InlineFunctionNameDeclaration function_parameters={return_data.function_parameters} /> : null,
+					return_data.table_properties_custom && use_tooltips ? <InlineTablePropertiesDeclaration table_properties_custom={return_data.table_properties_custom} /> : null,
 				].filter(Boolean).reduce((prev, next) => [prev, " ", next])}
 			</>
 		: <span class="subtle-description">{ GetNoDescriptionLabel() }</span> }
@@ -245,15 +245,15 @@ export function GetParameterName(parameter_data) {
 	return `${parameter_data.name}${parameter_data.default != null ? "?" : ""}${parameter_data.type.endsWith("...") ? "..." : ""}`;
 }
 
-// Gets a Parameter description
-export function GetParameterDescription(parameter_data, show_inline_keys = true) {
+// Gets a Parameter description, with its table or callback format in a "with this format" tooltip when use_tooltips (member cards show it in a row under the parameter instead)
+export function GetParameterDescription(parameter_data, use_tooltips = true) {
 	return <>
 		<span style={{ wordBreak: "break-word" }} dangerouslySetInnerHTML={{ __html: parameter_data.description ? parameter_data.description : GetNoDescriptionHTML() }}></span>
 		<> </>
-		{ parameter_data.type == "function" && parameter_data.function_parameters ? <InlineFunctionNameDeclaration function_parameters={parameter_data.function_parameters} /> : "" }
+		{ use_tooltips && parameter_data.type == "function" && parameter_data.function_parameters ? <InlineFunctionNameDeclaration function_parameters={parameter_data.function_parameters} /> : "" }
 		<> </>
-		{ parameter_data.type == "table" ? <>
-			{ parameter_data.table_properties && show_inline_keys ? <InlineTablePropertiesDeclaration table_properties={parameter_data.table_properties} /> : null }
+		{ use_tooltips && parameter_data.type == "table" ? <>
+			{ parameter_data.table_properties ? <InlineTablePropertiesDeclaration table_properties={parameter_data.table_properties} /> : null }
 			{ parameter_data.table_properties_custom ? <InlineTablePropertiesDeclaration table_properties_custom={parameter_data.table_properties_custom} /> : null }
 		</> : "" }
 	</>;
@@ -609,33 +609,6 @@ export const FunctionParametersDeclaration = ({ parameters, include_default = tr
 	</>
 );
 
-// Function Returns Declaration
-export const FunctionReturnsDeclaration = ({ returns }) => (
-	<>
-		{Array.isArray(returns) && returns.length > 0 ?
-			<div className="table-wrapper">
-				<h4><Translate id="api.returns">Returns</Translate></h4>
-				<table>
-					<thead>
-						<tr>
-							<th><Translate id="api.table.type">Type</Translate></th>
-							<th><Translate id="api.table.description">Description</Translate></th>
-						</tr>
-					</thead>
-					<tbody>
-						{returns.map(function(value, index) {
-							return <tr key={ `${value.name}-${index}` }>
-								<td>{ SplitTypesByOr(value.type) }</td>
-								<td class="table-description">{ GetReturnDescription(value) }</td>
-							</tr>;
-						})}
-					</tbody>
-				</table>
-			</div>
-		: <></>}
-	</>
-);
-
 function GetDeclarationDescription(data, lean) {
 	if (lean)
 		return data.description;
@@ -655,32 +628,51 @@ const MemberHeading = ({ id, data }) => (
 	</div>
 );
 
-// Whether a parameter or return value is a table whose keys get their own list
 const HasTableKeys = (value) => Array.isArray(value.table_properties) && value.table_properties.length > 0;
 
-// Row right under a table parameter or return value listing its keys in the Description column, so it reads as part of that value
-const MemberTableKeysRow = ({ value, columns }) => (
+const HasCallbackParameters = (value) => Array.isArray(value.function_parameters) && value.function_parameters.length > 0;
+
+// Whether a parameter or return value has a table or callback format that gets its own row under it
+const HasValueFormat = (value) => HasTableKeys(value) || HasCallbackParameters(value) || !!value.table_properties_custom;
+
+// Row right under a parameter or return value showing its table keys, callback parameters or free-form table in the Description column, so it reads as part of that value
+const MemberValueFormatRow = ({ value, columns }) => (
 	<tr className="api-values-keys-row">
 		{ Array.from({ length: columns - 1 }, (_, index) => <td key={ index }></td>) }
 		<td>
-			<MemberParametersList
-				parameters={ value.table_properties }
-				show_inline_keys
-				title={ <Translate id="api.table_keys">Table keys</Translate> }
-			/>
+			{ HasTableKeys(value) ?
+				<MemberParametersList
+					parameters={ value.table_properties }
+					is_nested
+					title={ <Translate id="api.table_keys">Table keys</Translate> }
+				/>
+			: null }
+			{ HasCallbackParameters(value) ?
+				<MemberParametersList
+					parameters={ value.function_parameters }
+					is_nested
+					title={ <Translate id="api.callback_parameters">Callback parameters</Translate> }
+				/>
+			: null }
+			{ value.table_properties_custom ?
+				<div className="api-values-keys">
+					<h5 className="api-values-title"><Translate id="api.table_keys">Table keys</Translate></h5>
+					<CodeBlock language="lua">{ `{${value.table_properties_custom}\n}` }</CodeBlock>
+				</div>
+			: null }
 		</td>
 	</tr>
 );
 
-// Compact list of a member's parameters (or event arguments), under its own section label, with the keys of each table parameter right under it
-// A keys list itself passes show_inline_keys, so a table nested inside a key stays in the hover tooltip
-const MemberParametersList = ({ parameters, title, show_inline_keys = false }) => {
+// Compact list of a member's parameters (or event arguments), under its own section label, with the format of each table or callback parameter right under it
+// A nested list (table keys, callback parameters) keeps the format of its own values in the hover tooltip
+const MemberParametersList = ({ parameters, title, is_nested = false }) => {
 	const parameter_list = Array.isArray(parameters) ? parameters : [];
 
 	if (parameter_list.length == 0)
 		return null;
 
-	return <div className={ show_inline_keys ? "table-wrapper api-values api-values-keys" : "table-wrapper api-values" }>
+	return <div className={ is_nested ? "table-wrapper api-values api-values-keys" : "table-wrapper api-values" }>
 		<h5 className="api-values-title">{ title }</h5>
 		<table>
 			<thead>
@@ -697,11 +689,11 @@ const MemberParametersList = ({ parameters, title, show_inline_keys = false }) =
 							<td><code>{ GetParameterName(value) }</code></td>
 							<td>{ SplitTypesByOr(value.type) }</td>
 							<td class="table-description">
-								{ GetParameterDescription(value, show_inline_keys) }
+								{ GetParameterDescription(value, is_nested) }
 								{ value.default != null ? <span className="api-default"><span className="api-default-label"><Translate id="api.table.default">Default</Translate></span> <code>{ value.default === "" ? '""' : value.default }</code></span> : null }
 							</td>
 						</tr>
-						{ !show_inline_keys && HasTableKeys(value) ? <MemberTableKeysRow value={ value } columns={ 3 } /> : null }
+						{ !is_nested && HasValueFormat(value) ? <MemberValueFormatRow value={ value } columns={ 3 } /> : null }
 					</React.Fragment>
 				) }
 			</tbody>
@@ -736,7 +728,7 @@ const MemberReturnsList = ({ returns }) => {
 									: GetReturnDescription(value, false) }
 							</td>
 						</tr>
-						{ HasTableKeys(value) ? <MemberTableKeysRow value={ value } columns={ 2 } /> : null }
+						{ HasValueFormat(value) ? <MemberValueFormatRow value={ value } columns={ 2 } /> : null }
 					</React.Fragment>
 				) }
 			</tbody>

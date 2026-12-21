@@ -19,7 +19,13 @@ Boat.category = "water"
 function Boat:Constructor(location, rotation)
 	self.Super:Constructor(location or Vector(), rotation or Rotator(), "nanos-world::SK_Motorboat")
 
-	self:SetDoor(0, Vector(0, 0, 0), Vector(-120, 0, 55), Rotator(-10, 0, 0), 200, -100)
+	self:SetDoor(0, {
+		offset_location = Vector(0, 0, 0),
+		seat_location = Vector(-120, 0, 55),
+		seat_rotation = Rotator(-10, 0, 0),
+		trigger_radius = 200,
+		leave_lateral_offset = -100,
+	})
 end
 ```
 

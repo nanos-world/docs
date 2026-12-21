@@ -71,7 +71,9 @@ weapon:Subscribe("Fire", function(weap, shooter)
     -- this way we must destroy it manually after all
     -- The Asset Pack which we are using to get the particles contains two Shells: 'PS_TS_FireworksShell' and 'PS_TS_FireworksShell_Palm'
     -- You can use the another one to get more cool effects!
-    local particle = Particle(Vector(), Rotator(), "ts-fireworks::PS_TS_FireworksShell", false, true)
+    local particle = Particle(Vector(), Rotator(), "ts-fireworks::PS_TS_FireworksShell", {
+        auto_destroy = false,
+    })
 
     -- Attaches the particle to the projectile prop
     particle:AttachTo(prop)
@@ -95,7 +97,7 @@ weapon:Subscribe("Fire", function(weap, shooter)
         -- This Asset Pack also contains the following Particles, feel free to try them!
         -- 'PS_TS_Fireworks_Burst_Chrys', 'PS_TS_Fireworks_Burst_Circle', 'PS_TS_Fireworks_Burst_Palm',
         -- 'PS_TS_Fireworks_Burst_Shaped' and 'PS_TS_Fireworks_Burst_ShellsWithinShells'
-        local particle_burst = Particle(prop:GetLocation(), Rotator(), "ts-fireworks::PS_TS_Fireworks_Burst_Palm", true, true)
+        local particle_burst = Particle(prop:GetLocation(), Rotator(), "ts-fireworks::PS_TS_Fireworks_Burst_Palm")
 
         -- Those particles make it available to tweak some of their properties, let's set the BlastColor to red
         particle_burst:SetParameterColor("BlastColor", Color(1, 0, 0))
@@ -117,13 +119,18 @@ end)
 ```lua title="Client/Index.lua" showLineNumbers
 -- Subscribes to spawn and attach the Firework launch sound
 Events.SubscribeRemote("SpawnFireworkSound", function(firework)
-    local sound = Sound(Vector(), "ts-fireworks::A_Firework_Launch", false, true, SoundType.SFX, 1, 1, 400, 100000)
+    local sound = Sound(Vector(), "ts-fireworks::A_Firework_Launch", {
+        falloff_distance = 100000,
+    })
     sound:AttachTo(firework)
 end)
 
 -- Subscribes to spawn the Firework explosion sound
 Events.SubscribeRemote("ExplodeFireworkSound", function(location)
-    Sound(location, "ts-fireworks::A_Firework_Explosion_Fizz_Cue", false, true, SoundType.SFX, 3, 1, 400, 100000)
+    Sound(location, "ts-fireworks::A_Firework_Explosion_Fizz_Cue", {
+        volume = 3,
+        falloff_distance = 100000,
+    })
 end)
 ```
 

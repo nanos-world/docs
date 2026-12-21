@@ -20,7 +20,10 @@ Character.Subscribe("StanceModeChange", function(character, old_stance, new_stan
 end)
 
 -- Using Enums to pass a Light Type to the constructor
-local my_light = Light(Vector(-5, 0, 50), Rotator(), Color.RED, LightType.Point)
+local my_light = Light(Vector(-5, 0, 50), Rotator(), {
+	color = Color.RED,
+	light_type = LightType.Point,
+})
 
 -- Using Enums to set the Character View Mode
 character:SetViewMode(ViewMode.FPS)

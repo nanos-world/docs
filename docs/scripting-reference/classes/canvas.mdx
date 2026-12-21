@@ -12,12 +12,9 @@ tags: [class]
 
 ```lua title="Client/Index.lua" showLineNumbers
 -- Spawns a Canvas
-local my_canvas = Canvas(
-  true,
-  Color.TRANSPARENT,
-  0,
-  true
-)
+local my_canvas = Canvas({
+  auto_repaint_rate = 0,
+})
 
 -- Subscribes for Update, we can only Draw inside this event
 my_canvas:Subscribe("Update", function(self, width, height)

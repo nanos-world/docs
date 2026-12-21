@@ -23,13 +23,9 @@ function AddNametag(player, character)
     end
 
     -- Spawns the Nametag (TextRender),
-    local nametag = TextRender(
-        Vector(),               -- Any Location
-        Rotator(),              -- Any angles
-        player:GetName(),       -- Player Name
-        30,                     -- Text Size
-        Color.WHITE         	-- White Color
-    )
+    local nametag = TextRender(Vector(), Rotator(), player:GetName(), {
+        word_size = 30, -- Text Size
+    })
 
     -- Attaches it to the character and saves it to the player's values
     nametag:AttachTo(character)

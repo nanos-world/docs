@@ -171,7 +171,9 @@ Console.Error("Error red messages! Will show the stack trace!")
 Classes are entities that can be spawned, interacted with, and changed as you wish. An example spawning a <Classes.Light /> and <Classes.StaticMesh /> on the server (so they are automatically synchronized to all players) would be like this:
 
 ```lua title="my-package/Server/Index.lua" showLineNumbers
-local my_light = Light(Vector(0, 100, 100), Rotator(), Color.RED)
+local my_light = Light(Vector(0, 100, 100), Rotator(), {
+    color = Color.RED,
+})
 local my_static_mesh = StaticMesh(Vector(0, 0, 100), Rotator(), "nanos-world::SM_Cube_VR_01")
 ```
 

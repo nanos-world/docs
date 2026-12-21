@@ -154,7 +154,10 @@ To know when a player or an object enters or leaves an area, use a <Classes.Trig
 local actors_in_region = {}
 
 -- Spawns a 50 meters radius sphere which only detects Characters and Props
-local region = Trigger(Vector(0, 0, 100), Rotator(), 5000, TriggerType.Sphere, false, Color.RED, { "Character", "Prop" })
+local region = Trigger(Vector(0, 0, 100), Rotator(), 5000, {
+    color = Color.RED,
+    overlap_only_classes = { "Character", "Prop" },
+})
 
 region:Subscribe("BeginOverlap", function(trigger, actor)
 	actors_in_region[actor] = true
@@ -192,7 +195,7 @@ Assets.LoadAsync(effect, AssetType.Particle, function(success)
 	if (not success) then return end
 
 	-- Plays only on this client and destroys itself when finished
-	Particle(effect_location, Rotator(), effect, true, true)
+	Particle(effect_location, Rotator(), effect)
 end)
 ```
 
