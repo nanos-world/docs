@@ -44,11 +44,7 @@ function RemoveNametag(pawn)
     -- Verify the pawn validity
     if (not NanosUtils.IsEntityValid(pawn)) then return end
 
-    -- Try to get its player
-    local player = pawn:GetPlayer()
-    if (not NanosUtils.IsEntityValid(player)) then return end
-
-    -- Gets the Nametag from the player, if any, and destroys it
+    -- Gets the Nametag from the pawn, if any, and destroys it
     local text_render = pawn:GetValue("Nametag")
     if (NanosUtils.IsEntityValid(text_render)) then
         text_render:Destroy()
