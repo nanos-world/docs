@@ -5,70 +5,105 @@ description: >-
 tags: [tutorial-example, scripting, ui, react]
 ---
 
+
 How to add a basic HUD using React to display the character's Health and Ammo.
 
 ![](/img/docs/tutorials/react-00.webp)
 
+
 ## Creating the React App {/* #creating-the-react-app */}
 
-:::info
+:::info Requirements
 
-In this Tutorial we'll be using [React](https://react.dev/), please download and install [NodeJs](https://nodejs.org/en/download) to be able to use it.
-
-:::
-
-:::info
-
-This tutorial will not teach you how to use React. A basic knowledge of the framework is required to understand the tutorial. You can find some documentation and tutorials [here](https://react.dev/learn).
+You need [Node.js](https://nodejs.org/en/download) installed and a basic knowledge of [React](https://react.dev/), as this tutorial doesn't teach how to use it. If you are new to it, start with the [React tutorials](https://react.dev/learn).
 
 :::
 
-In the folder of your choice, create a new React Application that will be used to create our UI. We will use [Vite](https://vite.dev/guide/), the recommended way to start a new React project. Execute the following commands in your terminal (it requires [Node.js](https://nodejs.org/) installed):
+In the folder of your choice, create a new React App for our UI. We suggest the root folder of your Package, next to `Client/`, this way the source code is not sent to the players, only the built files. We will use [Vite](https://vite.dev/guide/), which already sets up a new React project for you. Execute the following commands in your terminal:
 
 ```shell title="Terminal"
-npm create vite@latest basic-hud -- --template react
-cd basic-hud
+npm create vite@latest webui -- --template react
+cd webui
 npm install
 ```
 
-Your App folder should look like this:
+For example, if you created it in the root folder of your Package, it will look like this:
 
 ```folder-structure
-basic-hud/
-├── public/
-├── src/
-│   ├── assets/
-│   ├── App.css
-│   ├── App.jsx
-│   ├── index.css
-│   └── main.jsx
-├── index.html
-├── package.json
-└── vite.config.js
+my-package/
+├── Client/
+│   └── Index.lua
+├── webui/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── App.css
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+└── Package.toml
 ```
+
+:::tip
+
+You can also create it inside `Client/`, just add an [`.ignore` file](/core-concepts/packages/packages-guide.mdx#ignoring-client-folders) to the App folder, so its source code is not sent to the players.
+
+:::
+
 
 ## Basic Configuration of your App {/* #basic-configuration-of-your-app */}
 
-Before starting to add some code, there's a few things to configure to be sure that your App will be compatible with nanos world:
+Before adding some code, there are a few things to configure to make your App compatible with nanos world.
 
-- ### Using relative paths in the build
 
-The WebUI loads your App from the package files (`file://`), so the build must reference its files with relative paths. Edit your `vite.config.js` and add the `base` option:
+### Vite Configuration {/* #vite-configuration */}
+
+The <Classes.WebUI /> loads your App from the Package files (`file://`), and the default Vite build shows an empty screen there. It uses absolute paths and a module script (`<script type="module">`), and the browser blocks modules in local files. To fix that, replace your `vite.config.js` with this one:
 
 ```js title="./vite.config.js" showLineNumbers
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+// Replaces the module script by a normal one, as the browser blocks modules in local files
+const classicScript = {
+  name: 'classic-script',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html) => html.replace('type="module"', 'defer').replaceAll(' crossorigin', ''),
+  },
+}
+
 export default defineConfig({
-  plugins: [react()],
-  // highlight-next-line
+  plugins: [react(), classicScript],
+
+  // Uses relative paths
   base: './',
+
+  build: {
+    // Builds straight into the Client/UI/ folder of your Package, change it if your App is in another place
+    outDir: '../Client/UI',
+    emptyOutDir: true,
+
+    // Outputs a single normal script instead of modules
+    rolldownOptions: { output: { format: 'iife' } },
+  },
 })
 ```
 
-- ### Adding the nanos world Events handling
+:::caution
 
-By default, your react App will not be able to handle the native nanos world Events. To fix that add the following code in a new file named `Events.js` in the `src` directory of your App:
+The `Client/UI/` folder is emptied on every build, so don't put any other file in there. Files that go with your App (e.g. images) should be in the `public` folder.
+
+:::
+
+
+### nanos world Events {/* #nanos-world-events */}
+
+The `Events` object used to talk to Lua only exists in-game, so calling it directly would throw an error when testing your App in a web browser. To fix that, add the following code in a new file named `Events.js` in the `src` folder of your App:
 
 ```js title="./src/Events.js" showLineNumbers
 const Events = {};
@@ -88,16 +123,18 @@ export default Events;
 
 :::info
 
-Don't forget to import this file in your components that needs to Call/Subscribe to nanos world Events
+Don't forget to import this file in the components that need to Call or Subscribe to nanos world Events.
 
 :::
 
-- ### Clean unused files from the App
 
-A few example files are present in the App by default. For the sake of cleanliness, we'll remove them:
+### Unused Files {/* #unused-files */}
 
-- `./src/assets/react.svg`
-- `./public/vite.svg`
+The App comes with a few example files that we don't need, let's remove them:
+
+- `./src/assets/` (the whole folder)
+- `./public/favicon.svg`
+- `./public/icons.svg`
 
 Also clear the contents of `./src/index.css`, as we will write our own styles in `App.css`.
 
@@ -107,9 +144,10 @@ Don't forget to remove the references to the deleted files in `./index.html` (th
 
 :::
 
+
 ## Creating the UI {/* #creating-the-ui */}
 
-Now that our App is ready and compatible with nanos world, we are ready to add our code into it. Since this UI is very simple, we will use the default `App.jsx` component available in the `src` folder
+Now that our App is compatible with nanos world, let's add our code to it. Since this UI is very simple, we will use the default `App.jsx` component available in the `src` folder:
 
 ```jsx title="./src/App.jsx" showLineNumbers
 import './App.css';
@@ -137,13 +175,9 @@ export default App;
 
 :::info
 
-If you noticed we are using an image `health.png`, you can download it here [https://i.imgur.com/0BmQJVZ.png](https://i.imgur.com/0BmQJVZ.png) and place it inside the `./public/img` folder of your App.
+We are using an image `health.png`, you can [download it here](https://i.imgur.com/0BmQJVZ.png) and place it inside the `./public/img/` folder of your App.
 
-:::
-
-:::tip
-
-When you're referencing files stored in the `public` folder you don't need to add `public` to the path. Once built, everything in the `public` folder is copied to the root folder of your app.
+You don't need to add `public` to the path when using it, as everything in the `public` folder is copied to the root folder of the built App.
 
 :::
 
@@ -206,18 +240,15 @@ body {
 }
 ```
 
-To make sure that your App works, you can simply start the application and see the end result in your web browser. To do so use the following command:
-
+To see how it looks, start the App with the following command:
 
 ```shell title="Terminal"
 npm run dev
 ```
 
-:::info
+Then open the address shown in the terminal (usually `http://localhost:5173`) in your web browser, you should see something like this:
 
-You can see the running App at the address shown in the terminal, usually `http://localhost:5173`.
-
-:::
+![](/img/docs/tutorials/react-03.webp)
 
 :::tip
 
@@ -225,13 +256,10 @@ While developing, you can point your WebUI to this address (`WebUI("Main HUD", "
 
 :::
 
-Once started you should see something like this in your web browser:
 
-![](/img/docs/tutorials/react-03.webp)
+## Adding Events Handling into your App {/* #adding-events-handling-into-your-app */}
 
-## Adding Events handling into your App {/* #adding-events-handling-into-your-app */}
-
-Now that we have all the base of our App set, we can start to implement the Events handling. For this, edit your `App.jsx`:
+Now that the base of our App is ready, let's make it receive the values from Lua. For this, edit your `App.jsx`:
 
 ```jsx title="./src/App.jsx" showLineNumbers
 import './App.css';
@@ -242,7 +270,7 @@ import { useState, useEffect } from 'react';
 function App() {
 
   // Use React State to store the health and ammo values
-  // The values are updated by the events from the server
+  // The values are updated by the events sent from the client's Lua
   const [health, setHealth] = useState(100);
   const [weaponAmmo, setWeaponAmmo] = useState(30);
   const [weaponBag, setWeaponBag] = useState(1000);
@@ -286,25 +314,25 @@ function App() {
 export default App;
 ```
 
-Now that coding part for the UI is done, you can `build` it to add it to your nanos world Package!
+Now that the coding part of the UI is done, you can build it to add it to your Package!
+
 
 ## Building your React Application {/* #building-your-react-application */}
 
-Once finished with the development of the web part, you'll need to build the App. In the root folder of your app, execute the following command:
+In the root folder of your App, execute the following command:
 
 ```shell title="Terminal"
 npm run build
 ```
 
-When completed, you will find all the files of your application in the `./dist` folder.
+When completed, you will find all the files of your App in the `Client/UI/` folder of your Package. Run it again whenever you change your App.
+
 
 ## Creating the UI Package {/* #creating-the-ui-package */}
 
-Inside your Package’s Client folder, create a new folder (optional) called UI/ to separate the UI files from the Scripting (lua) files:
+The build created the `UI/` folder inside your Package’s Client folder, separating the UI files from the Scripting (lua) files:
 
 ![](/img/docs/tutorials/react-04.webp)
-
-After that copy all the files present in the `./dist` folder of your React app into the `UI/` folder of your nanos world Package.
 
 Finally, in your Package’s `Index.lua`, let’s add all the required code to spawn and update the UI:
 
@@ -319,7 +347,7 @@ Client.Subscribe("SpawnLocalPlayer", function(local_player)
     end)
 end)
 
--- When package loads, verify if LocalPlayer already exists (eg. when reloading the package), then try to get and store it's controlled character
+-- When the package loads, verifies if the LocalPlayer already exists (e.g. when reloading the package), then gets its controlled character
 Package.Subscribe("Load", function()
     local local_player = Client.GetLocalPlayer()
     if (local_player ~= nil) then
@@ -327,9 +355,9 @@ Package.Subscribe("Load", function()
     end
 end)
 
--- Function to set all needed events on local character (to update the UI when it takes damage or dies)
+-- Function to set all needed events on the local character (to update the UI when it takes damage or dies)
 function UpdateLocalCharacter(character)
-    -- Verifies if character is not nil (eg. when GetControlledCharacter() doesn't return a character)
+    -- Verifies if the character is not nil (e.g. when GetControlledCharacter() doesn't return a character)
     if (character == nil) then
         return
     end
@@ -342,32 +370,32 @@ function UpdateLocalCharacter(character)
         UpdateHealth(new_health)
     end)
 
-    -- Try to get if the character is holding any weapon
+    -- Gets the item the character is holding, if any
     local current_picked_item = character:GetPicked()
 
-    -- If so, update the UI (IsA also matches classes inherited from Weapon)
+    -- If it's a weapon, updates the UI (IsA also matches classes inherited from Weapon)
     if (current_picked_item and current_picked_item:IsA(Weapon)) then
         UpdateAmmo(true, current_picked_item:GetAmmoClip(), current_picked_item:GetAmmoBag())
     end
 
-    -- Sets on character an event to update his grabbing weapon (to show ammo on UI)
+    -- Updates the UI when the character picks up a weapon (to show the ammo)
     character:Subscribe("PickUp", function(charac, object)
         if (object:IsA(Weapon)) then
             UpdateAmmo(true, object:GetAmmoClip(), object:GetAmmoBag())
         end
     end)
 
-    -- Sets on character an event to remove the ammo ui when he drops it's weapon
+    -- Hides the ammo UI when the character drops the weapon
     character:Subscribe("Drop", function(charac, object)
         UpdateAmmo(false)
     end)
 
-    -- Sets on character an event to update the UI when he fires
+    -- Updates the UI when the character fires
     character:Subscribe("Fire", function(charac, weapon)
         UpdateAmmo(true, weapon:GetAmmoClip(), weapon:GetAmmoBag())
     end)
 
-    -- Sets on character an event to update the UI when he reloads the weapon
+    -- Updates the UI when the character reloads the weapon
     character:Subscribe("Reload", function(charac, weapon, ammo_to_reload)
         UpdateAmmo(true, weapon:GetAmmoClip(), weapon:GetAmmoBag())
     end)
@@ -384,7 +412,7 @@ function UpdateHealth(health)
 end
 ```
 
-Et voilà! Your app should now be ready to be used into nanos world. To test it simply run your Server and contemplate your hard work
+Et voilà! Your App is now ready to be used in nanos world. To test it, simply run your server and contemplate your hard work:
 
 ![](/img/docs/tutorials/react-05.webp)
 

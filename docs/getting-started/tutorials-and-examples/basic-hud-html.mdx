@@ -183,7 +183,7 @@ Client.Subscribe("SpawnLocalPlayer", function(local_player)
     end)
 end)
 
--- When package loads, verify if LocalPlayer already exists (eg. when reloading the package), then try to get and store it's controlled character
+-- When the package loads, verifies if the LocalPlayer already exists (e.g. when reloading the package), then gets its controlled character
 Package.Subscribe("Load", function()
     local local_player = Client.GetLocalPlayer()
     if (local_player ~= nil) then
@@ -191,9 +191,9 @@ Package.Subscribe("Load", function()
     end
 end)
 
--- Function to set all needed events on local character (to update the UI when it takes damage or dies)
+-- Function to set all needed events on the local character (to update the UI when it takes damage or dies)
 function UpdateLocalCharacter(character)
-    -- Verifies if character is not nil (eg. when GetControlledCharacter() doesn't return a character)
+    -- Verifies if the character is not nil (e.g. when GetControlledCharacter() doesn't return a character)
     if (character == nil) then return end
 
     -- Updates the UI with the current character's health
@@ -204,32 +204,32 @@ function UpdateLocalCharacter(character)
         UpdateHealth(new_health)
     end)
 
-    -- Try to get if the character is holding any weapon
+    -- Gets the item the character is holding, if any
     local current_picked_item = character:GetPicked()
 
-    -- If so, update the UI
+    -- If it's a weapon, updates the UI
     if (current_picked_item and current_picked_item:IsA(Weapon)) then
         UpdateAmmo(true, current_picked_item:GetAmmoClip(), current_picked_item:GetAmmoBag())
     end
 
-    -- Sets on character an event to update his grabbing weapon (to show ammo on UI)
+    -- Updates the UI when the character picks up a weapon (to show the ammo)
     character:Subscribe("PickUp", function(charac, object)
         if (object:IsA(Weapon)) then
             UpdateAmmo(true, object:GetAmmoClip(), object:GetAmmoBag())
         end
     end)
 
-    -- Sets on character an event to remove the ammo ui when he drops it's weapon
+    -- Hides the ammo UI when the character drops the weapon
     character:Subscribe("Drop", function(charac, object)
         UpdateAmmo(false)
     end)
 
-    -- Sets on character an event to update the UI when he fires
+    -- Updates the UI when the character fires
     character:Subscribe("Fire", function(charac, weapon)
         UpdateAmmo(true, weapon:GetAmmoClip(), weapon:GetAmmoBag())
     end)
 
-    -- Sets on character an event to update the UI when he reloads the weapon
+    -- Updates the UI when the character reloads the weapon
     character:Subscribe("Reload", function(charac, weapon, ammo_to_reload)
         UpdateAmmo(true, weapon:GetAmmoClip(), weapon:GetAmmoBag())
     end)

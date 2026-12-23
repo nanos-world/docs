@@ -99,9 +99,9 @@ end)
 
 -- Now we subscribe for when we want it to be updated:
 
--- Function to set all needed events on local character (to update the UI when its health or weapon changes)
+-- Function to set all needed events on the local character (to update the UI when its health or weapon changes)
 function UpdateLocalCharacter(character)
-    -- Verifies if character is not nil (eg. when GetControlledCharacter() doesn't return a character)
+    -- Verifies if the character is not nil (e.g. when GetControlledCharacter() doesn't return a character)
     if (character == nil) then return end
 
     -- Updates the health UI whenever the health changes (damage, healing, respawn or scripting)
@@ -158,7 +158,7 @@ Client.Subscribe("SpawnLocalPlayer", function(local_player)
     end)
 end)
 
--- When the package loads, verifies if the LocalPlayer already exists (eg. when reloading the package), then gets its controlled character
+-- When the package loads, verifies if the LocalPlayer already exists (e.g. when reloading the package), then gets its controlled character
 Package.Subscribe("Load", function()
     local local_player = Client.GetLocalPlayer()
     if (local_player ~= nil) then
