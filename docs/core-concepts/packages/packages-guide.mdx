@@ -234,6 +234,14 @@ Sometimes you want to ignore some folders from being sent to the clients (e.g. a
 
 To make the server ignore it you just need to add an `.ignore` file in the root of that folder. Simple as that 😉.
 
+Folders named `node_modules` or starting with `.` are never sent to the clients, so they don't need the file.
+
+:::info
+
+The `.ignore` file only affects what is sent to the clients, the folder is still uploaded to the Store with your Package. The `node_modules` folders are left out of the upload too.
+
+:::
+
 
 ## Logo Image {/* #logo-image */}
 
