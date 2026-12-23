@@ -95,9 +95,15 @@ We created a system to help persisting Tool Gun (or any other custom) configs wh
 -- Saves a config for a class
 Sandbox.PersistentConfigSystem.SaveConfig("MyToolGun", "power", 50)
 
--- Gets a config of a class
-local power = Sandbox.PersistentConfigSystem.GetConfig("MyToolGun", "power")
+-- Gets a config of a class, or the default value (100) if it was never saved
+local power = Sandbox.PersistentConfigSystem.GetConfig("MyToolGun", "power", 100)
 ```
+
+:::tip
+
+Pass the default value as the last parameter instead of using `or`, otherwise a config saved as `false` is replaced by the default.
+
+:::
 
 
 ## EntityInput {/* #entityinput */}
