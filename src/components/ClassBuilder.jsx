@@ -750,7 +750,7 @@ const RelationsSeeAlso = ({ relations }) => (
 
 // Function Block Declaration
 export const FunctionDeclaration = ({ function_data, is_static, class_name, show_lean_declaration = false }) => {
-	const id = `${is_static ? "static-function" : "function"}-${function_data.name.toLowerCase()}`;
+	const id = `${is_static ? "static-function" : "function"}-${GetMemberAnchor(function_data)}`;
 	const has_examples = Array.isArray(function_data.examples) && function_data.examples.length > 0;
 	return <div className={ show_lean_declaration ? "api-member-lean" : "api-member" }>
 		<MemberHeading id={ id } data={ function_data } />
@@ -791,7 +791,7 @@ export const FunctionDeclaration = ({ function_data, is_static, class_name, show
 
 // Event Block Declaration
 export const EventDeclaration = ({ event_data, class_name, show_lean_declaration = false }) => {
-	const id = `event-${event_data.name.toLowerCase()}`;
+	const id = `event-${GetMemberAnchor(event_data)}`;
 	const has_examples = Array.isArray(event_data.examples) && event_data.examples.length > 0;
 	return <div className={ show_lean_declaration ? "api-member-lean" : "api-member" }>
 		<MemberHeading id={ id } data={ event_data } />
@@ -817,7 +817,7 @@ export const EventDeclaration = ({ event_data, class_name, show_lean_declaration
 export const StaticFunctionNameDeclaration = ({ class_name, function_data, base_class }) => (
 	<Tippy interactive={true} maxWidth={1200} animation={"scale-subtle"} content={<StaticFunctionToolTip class_name={class_name} function_data={function_data} />}>
 		<b>
-			<Link to={`${ base_class ? `${getActiveVersionPath()}/scripting-reference/classes/base-classes/${base_class.toLowerCase()}` : "" }${`#static-function-${function_data.name.toLowerCase()}`}`} className={"hover-link"}>
+			<Link to={`${ base_class ? `${getActiveVersionPath()}/scripting-reference/classes/base-classes/${base_class.toLowerCase()}` : "" }${`#static-function-${GetMemberAnchor(function_data)}`}`} className={"hover-link"}>
 				<code>{ function_data.name }</code>
 			</Link>
 		</b>
@@ -827,7 +827,7 @@ export const StaticFunctionNameDeclaration = ({ class_name, function_data, base_
 export const FunctionNameDeclaration = ({ class_name, function_data, base_class }) => (
 	<Tippy interactive={true} maxWidth={1200} animation={"scale-subtle"} content={<FunctionToolTip class_name={class_name} function_data={function_data} />}>
 		<b>
-			<Link to={`${ base_class ? `${getActiveVersionPath()}/scripting-reference/classes/base-classes/${base_class.toLowerCase()}` : "" }${`#function-${function_data.name.toLowerCase()}`}`} className={"hover-link"}>
+			<Link to={`${ base_class ? `${getActiveVersionPath()}/scripting-reference/classes/base-classes/${base_class.toLowerCase()}` : "" }${`#function-${GetMemberAnchor(function_data)}`}`} className={"hover-link"}>
 				<code>{ function_data.name }</code>
 			</Link>
 		</b>
@@ -849,7 +849,7 @@ export const InlineTablePropertiesDeclaration = ({ table_properties, table_prope
 export const EventNameDeclaration = ({ class_name, event_data, base_class }) => (
 	<Tippy interactive={true} maxWidth={1200} animation={"scale-subtle"} content={<EventToolTip class_name={class_name} event_data={event_data} />}>
 		<b>
-			<Link to={`${ base_class ? `${getActiveVersionPath()}/scripting-reference/classes/base-classes/${base_class.toLowerCase()}` : "" }${`#event-${event_data.name.toLowerCase()}`}`} className={"hover-link"}>
+			<Link to={`${ base_class ? `${getActiveVersionPath()}/scripting-reference/classes/base-classes/${base_class.toLowerCase()}` : "" }${`#event-${GetMemberAnchor(event_data)}`}`} className={"hover-link"}>
 				<code>{ event_data.name }</code>
 			</Link>
 		</b>
@@ -867,6 +867,9 @@ export function GetCategoryAnchor(category, is_static) {
 	const slug = (category ?? UncategorizedKey).toLowerCase().trim().replace(/\s+/g, "-");
 	return `${is_static ? "static-function" : "function"}-category-${slug}`;
 }
+
+// Anchor of a function or event without its kind prefix, the "anchor" field overrides the name when the same name exists on server and client
+export const GetMemberAnchor = (data) => data.anchor ?? data.name.toLowerCase();
 
 // Groups functions by category (uncategorized last), keeping their order inside each group
 export function GetFunctionGroups(functions) {
@@ -1290,8 +1293,8 @@ const getReferenceFolder = (type) => {
 	}
 };
 
-// Define Class Method component
-export const MethodReference = ({ type, class_name, method_name = null, static_method_name = null, params, show_class_name = false }) => {
+// Define Class Method component, authority picks the overload when the same name exists on server and client
+export const MethodReference = ({ type, class_name, method_name = null, static_method_name = null, params, show_class_name = false, authority = null }) => {
 	const class_data = GetClassData(type, class_name);
 
 	if (!class_data)
@@ -1302,28 +1305,28 @@ export const MethodReference = ({ type, class_name, method_name = null, static_m
 	const is_method_static = is_static || static_method_name !== null;
 	const use_method_name = method_name || static_method_name;
 
-	const function_data = Object.values(is_method_static ? class_data.static_functions : class_data.functions).find(({ name }) => name === use_method_name);
+	const function_data = Object.values(is_method_static ? class_data.static_functions : class_data.functions).find((value) => value.name === use_method_name && (!authority || value.authority === authority));
 
 	if (!function_data)
 		return "Failed to load function data.";
 
 	return (
 		<Tippy interactive={true} maxWidth={600} animation={"scale-subtle"} placement={"left"} content={
-			<FunctionDeclaration class_name={class_name} function_data={function_data} is_static={is_static} show_lean_declaration={true} />
+			<FunctionDeclaration class_name={class_name} function_data={function_data} is_static={is_method_static} show_lean_declaration={true} />
 		}>
-			<Link to={`${getActiveVersionPath()}/scripting-reference/${getReferenceFolder(type)}/${is_base ? "base-classes/" : ""}${class_name.toLowerCase()}#${is_method_static ? "static-function" : "function"}-${use_method_name.toLowerCase()}`} className={"hover-link"}><code>{show_class_name ? class_name : ""}{is_method_static ? "." : ":"}{use_method_name}({params})</code></Link>
+			<Link to={`${getActiveVersionPath()}/scripting-reference/${getReferenceFolder(type)}/${is_base ? "base-classes/" : ""}${class_name.toLowerCase()}#${is_method_static ? "static-function" : "function"}-${GetMemberAnchor(function_data)}`} className={"hover-link"}><code>{show_class_name ? class_name : ""}{is_method_static ? "." : ":"}{use_method_name}({params})</code></Link>
 		</Tippy>
 	);
 };
 
-// Define Class Event component
-export const EventReference = ({ type, class_name, event, show_class_name = false }) => {
+// Define Class Event component, authority picks the overload when the same name exists on server and client
+export const EventReference = ({ type, class_name, event, show_class_name = false, authority = null }) => {
 	const class_data = GetClassData(type, class_name);
 
 	if (!class_data)
 		return <span class="error">Failed to load event '{event}' ({class_name}) data.</span>;
 
-	const event_data = Object.values(class_data.events).find(({ name }) => name === event);
+	const event_data = Object.values(class_data.events).find((value) => value.name === event && (!authority || value.authority === authority));
 
 	if (!event_data)
 		return <span class="error">Failed to load event '{event}' ({class_name}) data.</span>;
@@ -1334,7 +1337,7 @@ export const EventReference = ({ type, class_name, event, show_class_name = fals
 		<Tippy interactive={true} maxWidth={600} animation={"scale-subtle"} placement={"left"} content={
 			<EventDeclaration class_name={class_name} event_data={event_data} show_lean_declaration={true} />
 		}>
-			<Link to={`${getActiveVersionPath()}/scripting-reference/${getReferenceFolder(type)}/${is_base ? "base-classes/" : ""}${class_name.toLowerCase()}#event-${event.toLowerCase()}`} className={"hover-link"}><code>{event}{show_class_name ? ` (${class_name})` : ""}</code></Link>
+			<Link to={`${getActiveVersionPath()}/scripting-reference/${getReferenceFolder(type)}/${is_base ? "base-classes/" : ""}${class_name.toLowerCase()}#event-${GetMemberAnchor(event_data)}`} className={"hover-link"}><code>{event}{show_class_name ? ` (${class_name})` : ""}</code></Link>
 		</Tippy>
 	);
 };

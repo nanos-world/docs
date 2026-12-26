@@ -98,7 +98,7 @@ You can tweak it per actor and per player with <MethodReference type="Class" cla
 Every broadcast multiplies your message by the number of players receiving it. Before sending an event, think about who needs it, how often, and if they already know most of that data.
 
 * **Only send to who needs it**:
-  * <MethodReference type="StaticClass" class_name="Events" method_name="CallRemote" show_class_name /> for a single player
+  * <MethodReference type="StaticClass" class_name="Events" method_name="CallRemote" authority="server" show_class_name /> for a single player
   * <MethodReference type="StaticClass" class_name="Events" method_name="CallRemotePlayers" show_class_name /> for a list of players
   * <MethodReference type="StaticClass" class_name="Events" method_name="BroadcastRemoteInRadius" show_class_name /> for players nearby
 * **Use `Reliability.Unreliable` for disposable updates**, like cosmetic effects or indicators refreshed very often. They can be lost or arrive out of order, so if the order matters, send a sequence number and ignore the older ones.
