@@ -32,7 +32,9 @@ flowchart TB
 			--> LoadMapPackage["Load Map Package"]
 		end
 
-		LoadMapPackage --> InitializeNetwork["Initialize Network Sockets"]
+		LoadMapPackage --> TriggerAllPackagesOnLoadEvent["Trigger the 'Load' Event of all Packages"]:::event
+		--> LoadLoadingScreen["Load Loading Screen"]
+		--> InitializeNetwork["Initialize Network Sockets"]
 		--> InitializeAsyncThreads["Start Async Threads (File Transfer, Network Authority, Trigger)"]
 		--> TriggerServerOnStartEvent["Trigger Server 'Start' event"]:::event
 	end
@@ -40,13 +42,14 @@ flowchart TB
 	LoadPackages -.-> LoadPackage
 	subgraph LoadPackage["Load Package"]
 		direction TB
-		DownloadPackage["Download Package if doesn't exist (unless download = none)"]
+		DownloadPackage["Download Package if doesn't exist (unless download = none, and only when loading all Packages)"]
 		--> LoadPackageToml["Load Package.toml"]
 		--> LoadPackageAssetPacks["Load Required Asset Packs"]
+		--> LoadRequiredPackages["Load Required Packages"]
 		--> LoadSharedIndex["Execute Shared/Index.lua"]
 		--> LoadServerIndex["Execute Server/Index.lua"]
+		--> TriggerOnLoadEvent["Trigger Package 'Load' Event (when loading all Packages, only after the last one)"]:::event
 		--> TellClientsToHotDownload["Tell Clients to Hot-Download files if needed"]
-		--> TriggerOnLoadEvent["Trigger Package 'Load' Event"]:::event
 	end
 
 	TriggerServerOnStartEvent --> ServerLoop
@@ -63,6 +66,18 @@ flowchart TB
 		--> ProcessMapOrPackageChanges["`Process Map or
 		Package Changes`"]
 		--> ProcessIncomingNetworkMessages
+	end
+
+	ServerLoop --Map Changed or Server Restarted?--> ChangeMap
+	ChangeMap --> ServerLoop
+	subgraph ChangeMap["Change Map or Restart"]
+		direction TB
+		TriggerServerOnRestartEvent["Trigger Server 'ChangeMap' (if it's another Map) and 'Restart' Events"]:::event
+		--> ReconnectClients["Disconnect all Clients, they reconnect automatically"]
+		--> UnloadPackagesToChangeMap["Unload all Packages and trigger their 'Unload' Events"]:::event
+		--> DestroyAllEntities["Destroy all Entities"]
+		--> UnloadVirtualMachineToChangeMap["Unload Lua Virtual Machine and Asset Packs"]
+		--> LoadEverythingAgain["Load the Map, Asset Packs, Lua Virtual Machine and Packages again (as in the Server Initialization)"]
 	end
 
 	ServerLoop --Server Closed?--> ShutdownServer
@@ -87,20 +102,30 @@ flowchart TD
 
 	subgraph Connection["Client Connection"]
 		direction TB
-		Connect["Connect to Server"]
-		--> MakeDNSLookup["Make DNS Lookup"]
-		--> SendWhoIs["Send client information"]
-		--> ReceivesServerInformation["Receives Server Basic Information (Name, Description, Password, Map, Loading Screen, Configuration, etc)"]
+		MakeDNSLookup["Make DNS Lookup"]
+		--> Connect["Connect to Server"]
+		--> TypePassword["Player types the Password (if the Server requires one)"]
+		--> SendWhoIs["Send client information and the typed Password"]
+		--> Authenticate["Server checks the Password and Bans, and Steam authenticates the Player"]
+		--> ReceivesLoadingScreen["Receives and shows the Loading Screen (if the Server has one)"]
+		--> TriggerServerPlayerConnectEvent["Trigger Server 'PlayerConnect' Event on Server"]:::event
+		--> WaitHold["Wait while the Server holds the connection (if it called Server.HoldConnection)"]
+		--> ReceivesServerInformation["Receives Server Basic Information (Name, Description, Map, Configuration, etc)"]
 		--> ReceivesServerRequirements["Receives Server Requirements (List of Packages, Scripting Files, Asset Packs)"]
 		--> ValidatesLocalFiles["Validates Local Files and Downloads Missing or Outdated Ones"]
-		--> LoadMapAndPrecachedAssets["Load Map and Precached Assets"]
+		--> ReceivesAssetsToPrecache["Receives the List of Assets to Precache"]
 		--> Initialization
 	end
 
 	subgraph Initialization["Client Initialization"]
 		direction TB
 		LoadAssetPacks["Load Asset Packs"]
+		--> PrecacheAssets["Precache Assets"]
+		--> LoadMap["Load Map"]
+		--> InitializeScriptingEngine["Initialize Lua Virtual Machine & Default Libraries"]
 		--> LoadPackages["Load Packages"]
+		--> TriggerAllPackagesOnLoadEvent["Trigger the 'Load' Event of all Packages"]:::event
+		--> TriggerServerPlayerSpawnEvent["Server creates the Player and triggers its 'Spawn' Event on Server"]:::event
 		--> InitializeEntitiesFromServer["Initialize Entities from Server"]
 		--> SpawnLocalPlayer["Spawn Local Player and trigger Client 'SpawnLocalPlayer' Event"]:::event
 		--> TriggerEntitiesSpawnedEvent["Trigger Entities 'Spawn' Event"]:::event
@@ -113,26 +138,32 @@ flowchart TD
 	subgraph LoadPackage["Load Package"]
 		direction TB
 		LoadPackageToml["Load Package.toml"]
-		--> LoadPackageAssetPacks["Load Required Asset Packs"]
 		--> LoadSharedIndex["Execute Shared/Index.lua"]
 		--> LoadClientIndex["Execute Client/Index.lua"]
-		--> TriggerOnLoadEvent["Trigger Package 'Load' Event"]:::event
+		--> TriggerOnLoadEvent["Trigger Package 'Load' Event (only after the last Package is loaded)"]:::event
 	end
 
 	TriggerServerPlayerReadyEvent --> ClientLoop
 	subgraph ClientLoop["Client Loop"]
 		direction LR
-		ProcessIncomingNetworkMessages["`Process Incoming
+		TickEntities["`Tick Entities, Timers
+		and Async Callbacks
+		(up to 30 times per second)`"]
+		--> ProcessIncomingNetworkMessages["`Process Incoming
 		Network Messages`"]
-		--> TickEntities["`Tick Entities, Timers
-		and Async Callbacks`"]
-		--> TriggerServerOnTickEvent["`Trigger Client
-		'Tick' Event`"]:::event
-		--> UnrealTick["`Tick Unreal
-		Engine Stuff`"]
 		--> TickFrameEntities["`Frame Tick
 		Entities`"]
-		--> ProcessIncomingNetworkMessages
+		--> UnrealPhysics["`Unreal Engine
+		Physics`"]
+		--> TriggerClientOnTickEvent["`Trigger Client
+		'Tick' Event`"]:::event
+		--> UpdateCamera["`Update
+		Camera`"]
+		--> TriggerClientOnPostTickEvent["`Trigger Client
+		'PostTick' Event`"]:::event
+		--> UpdateCanvas["`Update
+		Canvas`"]
+		--> TickEntities
 	end
 
 	ClientLoop --Client Disconnected?--> ShutdownClient
@@ -141,9 +172,8 @@ flowchart TD
 		FlushAnyAsyncLoad["Flush Pending Async Operations"]
 		--> StopAsyncThreads["Stop Async Threads"]
 		--> UnloadAllPackages["Unload all Packages and trigger their 'Unload' Events and destroy their spawned Entities"]:::event
-		--> UnloadLuaVirtualMachine["Unload Lua Virtual Machine"]
-		--> CleanUp["Clean all Loaded Resources"]
 		--> StopInGameServers["Stop in-game Server (if host)"]
-		--> ShutdownComplete["Load Main Menu or Exit Game"]
+		--> CleanUp["Clean all Loaded Resources"]
+		--> ShutdownComplete["Load Main Menu (and unload Lua Virtual Machine) or Exit Game"]
 	end
 ```

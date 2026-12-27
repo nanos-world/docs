@@ -21,7 +21,8 @@ For each Package, before running any of its scripts, the server first loads its 
 
 1. `Shared/Index.lua`
 2. `Server/Index.lua` (on the server) or `Client/Index.lua` (on the clients)
-3. The Package `Load` event is triggered
+
+The `Load` event of each Package is only triggered after **all** Packages ran their scripts, in the same order. If you load a single Package later (e.g. with `Server.LoadPackage()`), it's triggered right after its scripts.
 
 Clients load the same Packages, in the same order, after downloading their `Client/` and `Shared/` files.
 
@@ -56,7 +57,7 @@ Avoid loading dependencies at runtime with `Server.LoadPackage()`, as your code 
 ### The `Load` and `Unload` Events {/* #the-load-and-unload-events */}
 
 ```lua title="Server/Index.lua" showLineNumbers
--- Triggered after all the Index.lua files of this Package ran
+-- Triggered after the Index.lua files of all Packages ran
 Package.Subscribe("Load", function()
     Console.Log("My Package loaded!")
 end)

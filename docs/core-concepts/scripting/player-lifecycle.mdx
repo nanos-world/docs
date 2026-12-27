@@ -15,8 +15,8 @@ When someone joins your server, these are the main events triggered, in order:
 
 | # | Event | Side | What happened |
 | :--- | :--- | :--- | :--- |
-| 1 | <EventReference type="StaticClass" class_name="Server" event="PlayerConnect" show_class_name /> | Server | Someone is attempting to connect and Steam already authenticated them. The <Classes.Player /> doesn't exist yet and nothing was downloaded |
-| 2 | <EventReference type="Class" class_name="Entity" event="Spawn" /> on `Player` | Server | The <Classes.Player /> entity was created. The client is still loading the map and downloading files |
+| 1 | <EventReference type="StaticClass" class_name="Server" event="PlayerConnect" show_class_name /> | Server | Someone is attempting to connect and Steam already authenticated them. The <Classes.Player /> doesn't exist yet and no server files were downloaded (only the loading screen is sent before it) |
+| 2 | <EventReference type="Class" class_name="Entity" event="Spawn" /> on `Player` | Server | The <Classes.Player /> entity was created. The client already downloaded the files and loaded the map and its Packages, but it's still receiving the entities |
 | 3 | <EventReference type="StaticClass" class_name="Client" event="SpawnLocalPlayer" show_class_name /> | Client | The client finished loading and its own Player is available with `Client.GetLocalPlayer()` |
 | 4 | <EventReference type="Class" class_name="Player" event="Ready" /> | Server | The client fully loaded the map and all entities, and is ready to play |
 | 5 | <EventReference type="Class" class_name="Player" event="Possess" /> | Both | The Player started controlling a Pawn (e.g. a <Classes.Character />) |
