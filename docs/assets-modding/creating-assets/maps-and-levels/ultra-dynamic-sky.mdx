@@ -66,20 +66,20 @@ local current_hours, current_minutes = 16, 30
 
 -- Sends the current weather and time of day to players joining
 Player.Subscribe("Ready", function(player)
-	Events.CallRemote("SetWeather", player, current_weather, 0)
-	Events.CallRemote("SetTimeOfDay", player, current_hours, current_minutes)
+	Events.CallRemote("SetWeather", player, Reliability.Reliable, current_weather, 0)
+	Events.CallRemote("SetTimeOfDay", player, Reliability.Reliable, current_hours, current_minutes)
 end)
 
 -- Changes the weather for everyone
 function ChangeWeatherForAll(weather)
 	current_weather = weather
-	Events.BroadcastRemote("SetWeather", weather, 10)
+	Events.BroadcastRemote("SetWeather", Reliability.Reliable, weather, 10)
 end
 
 -- Changes the time of day for everyone
 function SetTimeOfDayForAll(hours, minutes)
 	current_hours, current_minutes = hours, minutes
-	Events.BroadcastRemote("SetTimeOfDay", hours, minutes)
+	Events.BroadcastRemote("SetTimeOfDay", Reliability.Reliable, hours, minutes)
 end
 ```
 

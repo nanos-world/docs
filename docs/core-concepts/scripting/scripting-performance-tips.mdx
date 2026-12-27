@@ -109,14 +109,14 @@ A remote event, like <MethodReference type="StaticClass" class_name="Events" met
 ```lua
 -- Slow: sends 3 events, to every player, every Tick
 Server.Subscribe("Tick", function(delta_time)
-	Events.BroadcastRemote("UpdateRoundTime", round_time)
-	Events.BroadcastRemote("UpdateScoreRed", score_red)
-	Events.BroadcastRemote("UpdateScoreBlue", score_blue)
+	Events.BroadcastRemote("UpdateRoundTime", Reliability.Reliable, round_time)
+	Events.BroadcastRemote("UpdateScoreRed", Reliability.Reliable, score_red)
+	Events.BroadcastRemote("UpdateScoreBlue", Reliability.Reliable, score_blue)
 end)
 
 -- Fast: sends 1 event, only when the score changes
 local function OnScoreChanged()
-	Events.BroadcastRemote("UpdateScore", score_red, score_blue)
+	Events.BroadcastRemote("UpdateScore", Reliability.Reliable, score_red, score_blue)
 end
 ```
 
@@ -127,7 +127,7 @@ Also only send to who needs it. To reach a group of players, like a team, use <M
 ```lua
 -- Slow: one call per player
 for _, player in ipairs(red_team) do
-	Events.CallRemote("TeamMessage", player, message)
+	Events.CallRemote("TeamMessage", player, Reliability.Reliable, message)
 end
 
 -- Fast: one call for the whole team
