@@ -54,7 +54,7 @@ flowchart TB
 
 	TriggerServerOnStartEvent --> ServerLoop
 	subgraph ServerLoop["Server Loop"]
-		direction LR
+		direction TB
 		ProcessIncomingNetworkMessages["`Process Incoming
 		Network Messages`"]
 		--> ProcessConsoleInput["`Process Pending
@@ -146,7 +146,7 @@ flowchart TD
 
 	TriggerServerPlayerReadyEvent --> ClientLoop
 	subgraph ClientLoop["Client Loop"]
-		direction LR
+		direction TB
 		TickEntities["`Tick Entities, Timers
 		and Async Callbacks
 		(up to 30 times per second)`"]
