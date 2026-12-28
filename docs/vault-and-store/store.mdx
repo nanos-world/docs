@@ -175,10 +175,10 @@ The action only supports Packages for now. Asset Packs must be uploaded through 
 
 #### 1. Add Your Token as a Secret {/* #1-add-your-token-as-a-secret */}
 
-1. Create a token as described in the [Generating a new Token](#generating-a-new-token) section, with the `store:publish` scope
+1. Create a token as described in the [Generating a new Token](#generating-a-new-token) section, with the `store:publish` scope. If your Package is not published yet, add `content:read` too, so the action can compare the version
 2. Go to your repository **Settings** → **Secrets and variables** → **Actions**
 3. Click **New repository secret**
-4. Name: `NANOS_STORE_TOKEN`
+4. Name: `NANOS_WORLD_TOKEN`
 5. Secret: your token generated in step 1
 6. Click **Add secret**
 
@@ -209,16 +209,16 @@ jobs:
     runs-on: ubuntu-latest
     name: Publish package
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: nanos-world/store-action@v1
+      - uses: nanos-world/store-action@v2
         with:
-          NANOS_PERSONAL_ACCESS_TOKEN: ${{ secrets.NANOS_STORE_TOKEN }}
+          token: ${{ secrets.NANOS_WORLD_TOKEN }}
           # highlight-next-line
-          NANOS_PACKAGE_NAME: 'your-package-name'  # Replace with your package name
+          package: 'your-package-name'  # Replace with your package name
 ```
 
-If your Package is not at the root of the repository, set `PACKAGE_PATH` to its folder.
+If your Package is not at the root of the repository, set `path` to its folder.
 
 
 ### Publishing a New Version {/* #publishing-a-new-version */}
@@ -241,6 +241,31 @@ git push origin main --tags
 
 The action will upload the new version when you push the tag! Once the validator approves it, add a changelog and press `release` (on the website or in the Vault) to make it available to everyone, see [Validation and Release](#validation-and-release).
 
+#### Send the changelog and release it automatically {/* #changelog-and-release */}
+
+If there is a `CHANGELOG.md` next to your `Package.toml`, the action sends the text below the heading of the version being uploaded:
+
+```md title="CHANGELOG.md"
+## 1.0.1
+
+- Fixed the Physics Gun
+
+## 1.0.0
+
+- First version
+```
+
+You can also write it directly in the `changelog` input, which is used instead of the file. And to have the version released as soon as the validator approves it, set `release` to `true`:
+
+```yml title=".github/workflows/publish.yml"
+      - uses: nanos-world/store-action@v2
+        with:
+          token: ${{ secrets.NANOS_WORLD_TOKEN }}
+          package: 'your-package-name'
+          # highlight-next-line
+          release: true
+```
+
 :::tip Manual Trigger
 
 You can also trigger the workflow manually from the **Actions** tab in your repository, thanks to the `workflow_dispatch` event.
@@ -249,29 +274,29 @@ You can also trigger the workflow manually from the **Actions** tab in your repo
 
 :::tip Version Management
 
-The action reads the version from your `Package.toml` and compares it with the latest one in the Store. Your local version must be greater than the Store version for the upload to succeed.
+The action reads the version from your `Package.toml` and compares it with the latest one in the Store. Your local version must be greater than the Store version for the upload to succeed. If your Package is not published yet, this check needs a token with the `content:read` scope.
 
 :::
 
 
 ### Multiple Packages in the Repo {/* #multiple-packages-in-the-repo */}
 
-If you have multiple Packages in your repository, add one step per Package, pointing `PACKAGE_PATH` to its folder and `NANOS_PACKAGE_NAME` to its name:
+If you have multiple Packages in your repository, add one step per Package, pointing `path` to its folder and `package` to its name:
 
 ```yml title=".github/workflows/publish.yml"
-      - uses: nanos-world/store-action@v1
+      - uses: nanos-world/store-action@v2
         with:
-          NANOS_PERSONAL_ACCESS_TOKEN: ${{ secrets.NANOS_STORE_TOKEN }}
-          NANOS_PACKAGE_NAME: 'my-first-package'
+          token: ${{ secrets.NANOS_WORLD_TOKEN }}
+          package: 'my-first-package'
           # highlight-next-line
-          PACKAGE_PATH: 'path/to/my-first-package'
+          path: 'path/to/my-first-package'
 
-      - uses: nanos-world/store-action@v1
+      - uses: nanos-world/store-action@v2
         with:
-          NANOS_PERSONAL_ACCESS_TOKEN: ${{ secrets.NANOS_STORE_TOKEN }}
-          NANOS_PACKAGE_NAME: 'my-second-package'
+          token: ${{ secrets.NANOS_WORLD_TOKEN }}
+          package: 'my-second-package'
           # highlight-next-line
-          PACKAGE_PATH: 'path/to/my-second-package'
+          path: 'path/to/my-second-package'
 ```
 
 For more configuration options and troubleshooting, visit the [action repository](https://github.com/nanos-world/store-action).
