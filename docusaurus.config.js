@@ -126,6 +126,12 @@ module.exports = {
         {
           type: 'docsVersionDropdown',
           position: 'right',
+          versions: {
+            current: {},
+            latest: {
+              label: 'latest - a1.177.1 ⚖️',
+            },
+          },
         },
         {
           type: 'localeDropdown',
@@ -216,7 +222,7 @@ module.exports = {
               noIndex: true,
             },
             latest: {
-              label: 'latest - a1.177.1 ⚖️',
+              label: 'latest ⚖️',
             }
           },
         },
