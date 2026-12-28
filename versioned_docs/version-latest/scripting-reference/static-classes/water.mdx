@@ -1,0 +1,51 @@
+---
+title: 🌊 Water
+description: Query the water surface and change the waves of the level's Water Bodies.
+tags: [static-class, client]
+---
+
+<HeaderDeclaration type="StaticClass" name="Water" />
+
+
+## 🌊 About the Waves {/* #about-the-waves */}
+
+Waves move with a clock synced to the server, so every player sees the same wave at the same time, and the buoyancy of Props, Pickables and Vehicles floats on the same surface the players see.
+
+The wave settings are local to each client: change them on every client (including players who join later) to keep everyone on the same waves.
+
+To add water to your map and set up how objects float, see [Water](/assets-modding/creating-assets/maps-and-levels/water.mdx).
+
+:::tip
+
+Use more than one Water Body in the map, each with its own Actor Tag and its own Water Waves Asset, to have calm and rough regions, and pass the tag to the functions below. Water Bodies sharing the same Water Waves Asset share their waves.
+
+:::
+
+
+## 🎒 Examples {/* #examples */}
+
+```lua title="Client/Index.lua" showLineNumbers
+-- Makes a storm on the Water Bodies tagged "Ocean"
+Water.SetWaveSettings({ max_amplitude = 300, wind_angle = 45 }, "Ocean")
+
+-- Gets the water surface below the local player
+local character = Client.GetLocalPlayer():GetControlledCharacter()
+
+if character then
+	local surface = Water.GetSurfaceInfo(character:GetLocation())
+
+	if surface then
+		Console.Log("Water surface at " .. tostring(surface.location.Z) .. ", immersion " .. tostring(surface.immersion_depth))
+	end
+end
+```
+
+
+## 🗿 Static Functions {/* #static-functions */}
+
+<StaticFunctionsDeclaration type="StaticClass" name="Water" />
+
+
+## 🚀 Events {/* #events */}
+
+<EventsDeclaration type="StaticClass" name="Water" />

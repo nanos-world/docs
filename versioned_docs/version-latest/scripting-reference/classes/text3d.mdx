@@ -17,15 +17,11 @@ tags: [class]
 ## 🎒 Examples {/* #examples */}
 
 ```lua showLineNumbers
-local my_text_3d = Text3D(
-    Vector(-100, 200, 300),
-    Rotator(),
-    "My Awesome Text",
-    Vector(1, 1, 1), -- Scale
-    Color(1, 0, 0), -- Red Color
-    FontType.OpenSans,
-    Text3DAlignCamera.FaceCamera
-)
+local my_text_3d = Text3D(Vector(-100, 200, 300), Rotator(), "My Awesome Text", {
+    color = Color(1, 0, 0), -- Red Color
+    font_type = FontType.OpenSans,
+    align_camera = Text3DAlignCamera.FaceCamera,
+})
 ```
 
 :::info

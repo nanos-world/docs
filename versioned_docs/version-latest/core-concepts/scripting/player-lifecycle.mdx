@@ -63,7 +63,7 @@ Server.Subscribe("PlayerConnect", function(ip, player_account_id, player_name, p
     Server.HoldConnection(player_steam_id, "checking the whitelist...")
 
     -- Asks our own API if this Steam ID is allowed, the player keeps waiting meanwhile
-    HTTP.RequestAsync("https://my-api.com", "/whitelist/" .. player_steam_id, HTTPMethod.GET, "", "application/json", false, {}, function(status, data)
+    HTTP.RequestAsync("https://my-api.com", "/whitelist/" .. player_steam_id, HTTPMethod.GET, "", nil, function(status, data)
         if (status ~= 200) then
             Server.KickBySteamID(player_steam_id, "You are not in the whitelist!")
             return

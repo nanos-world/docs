@@ -14,44 +14,99 @@ Any Skeletal Mesh can be used to create a Vehicle, although only Skeletal Meshes
 
 ```lua title="Server/Index.lua" showLineNumbers
 -- Spawns a Pickup Vehicle, deferring its spawn to clients until FinishSpawn() is called
-local vehicle = VehicleWheeled(
-    Vector(0, 0, 100),                      -- location
-    Rotator(),                              -- rotation
-    "nanos-world::SK_Pickup",               -- asset
-    CollisionType.Normal,                   -- collision_type
-    true,                                   -- gravity_enabled
-    false,                                  -- auto_unflip
-    "nanos-world::A_Vehicle_Engine_10",     -- engine_sound
-    "nanos-world::A_Vehicle_Horn_Toyota",   -- horn_sound
-    "nanos-world::A_Vehicle_Brake",         -- brake_sound
-    "nanos-world::A_Car_Engine_Start",      -- engine_start_sound
-    "nanos-world::A_Vehicle_Door",          -- vehicle_door_sound
-    true,                                   -- auto_start_engine
-    "",                                     -- custom_animation_blueprint
-    SpawnMode.Manual                        -- spawn_mode
-)
+local vehicle = VehicleWheeled(Vector(0, 0, 100), Rotator(), "nanos-world::SK_Pickup", {
+    collision_type = CollisionType.Normal,
+    auto_unflip = false,
+    engine_sound = "nanos-world::A_Vehicle_Engine_10",
+    brake_sound = "nanos-world::A_Vehicle_Brake",
+    spawn_mode = SpawnMode.Manual,
+})
 
 -- Configure its Engine (max torque and max RPM) and Aerodynamics (mass)
-vehicle:SetEngineSetup(700, 5000)
-vehicle:SetAerodynamicsSetup(2500)
+vehicle:SetEngineSetup({ max_torque = 700, max_rpm = 5000 })
+vehicle:SetAerodynamicsSetup({ mass = 2500 })
 
 -- Configure its Steering Wheel and Headlights location
 vehicle:SetSteeringWheelSetup(Vector(0, 27, 120), 24)
 vehicle:SetHeadlightsSetup(Vector(270, 0, 70))
 
--- Configures each Wheel
-vehicle:SetWheel(0, "Wheel_Front_Left",  27, 18, 45, Vector(), true,  true, false, false, false, 1500, 3000, 1000, 1, 3, 20, 20, 250, 50, 10, 10, 0, 0.5, 0.5)
-vehicle:SetWheel(1, "Wheel_Front_Right", 27, 18, 45, Vector(), true,  true, false, false, false, 1500, 3000, 1000, 1, 3, 20, 20, 250, 50, 10, 10, 0, 0.5, 0.5)
-vehicle:SetWheel(2, "Wheel_Rear_Left",   27, 18,  0, Vector(), false, true,  true, false, false, 1500, 3000, 1000, 1, 4, 20, 20, 250, 50, 10, 10, 0, 0.5, 0.5)
-vehicle:SetWheel(3, "Wheel_Rear_Right",  27, 18,  0, Vector(), false, true,  true, false, false, 1500, 3000, 1000, 1, 4, 20, 20, 250, 50, 10, 10, 0, 0.5, 0.5)
+-- Configures each Wheel, passing only the settings that differ from the defaults
+vehicle:SetWheel(0, {
+    bone_name = "Wheel_Front_Left",
+    radius = 27,
+    width = 18,
+    max_steer_angle = 45,
+    is_affected_by_handbrake = false,
+    friction_force_multiplier = 3,
+})
+vehicle:SetWheel(1, {
+    bone_name = "Wheel_Front_Right",
+    radius = 27,
+    width = 18,
+    max_steer_angle = 45,
+    is_affected_by_handbrake = false,
+    friction_force_multiplier = 3,
+})
+vehicle:SetWheel(2, {
+    bone_name = "Wheel_Rear_Left",
+    radius = 27,
+    width = 18,
+    max_steer_angle = 0,
+    is_affected_by_engine = false,
+    friction_force_multiplier = 4,
+})
+vehicle:SetWheel(3, {
+    bone_name = "Wheel_Rear_Right",
+    radius = 27,
+    width = 18,
+    max_steer_angle = 0,
+    is_affected_by_engine = false,
+    friction_force_multiplier = 4,
+})
 
 -- Adds 6 Doors/Seats
-vehicle:SetDoor(0, Vector(  50, -75, 105), Vector(   8, -32.5,  95), Rotator(0,  0,  10), 70, -150)
-vehicle:SetDoor(1, Vector(  50,  75, 105), Vector(  25,    50,  90), Rotator(0,  0,   0), 70,  150)
-vehicle:SetDoor(2, Vector( -90, -75, 130), Vector( -90,  -115, 155), Rotator(0,  90, 20), 60, -150)
-vehicle:SetDoor(3, Vector( -90,  75, 130), Vector( -90,   115, 155), Rotator(0, -90, 20), 60,  150)
-vehicle:SetDoor(4, Vector(-195, -75, 130), Vector(-195,  -115, 155), Rotator(0,  90, 20), 60, -150)
-vehicle:SetDoor(5, Vector(-195,  75, 130), Vector(-195,   115, 155), Rotator(0, -90, 20), 60,  150)
+vehicle:SetDoor(0, {
+    offset_location = Vector(50, -75, 105),
+    seat_location = Vector(8, -32.5, 95),
+    seat_rotation = Rotator(0, 0, 10),
+    trigger_radius = 70,
+    leave_lateral_offset = -150,
+})
+vehicle:SetDoor(1, {
+    offset_location = Vector(50, 75, 105),
+    seat_location = Vector(25, 50, 90),
+    seat_rotation = Rotator(0, 0, 0),
+    trigger_radius = 70,
+    leave_lateral_offset = 150,
+})
+vehicle:SetDoor(2, {
+    offset_location = Vector(-90, -75, 130),
+    seat_location = Vector(-90, -115, 155),
+    seat_rotation = Rotator(0, 90, 20),
+    trigger_radius = 60,
+    leave_lateral_offset = -150,
+})
+vehicle:SetDoor(3, {
+    offset_location = Vector(-90, 75, 130),
+    seat_location = Vector(-90, 115, 155),
+    seat_rotation = Rotator(0, -90, 20),
+    trigger_radius = 60,
+    leave_lateral_offset = 150,
+})
+vehicle:SetDoor(4, {
+    offset_location = Vector(-195, -75, 130),
+    seat_location = Vector(-195, -115, 155),
+    seat_rotation = Rotator(0, 90, 20),
+    trigger_radius = 60,
+    leave_lateral_offset = -150,
+})
+vehicle:SetDoor(5, {
+    offset_location = Vector(-195, 75, 130),
+    seat_location = Vector(-195, 115, 155),
+    seat_rotation = Rotator(0, -90, 20),
+    trigger_radius = 60,
+    leave_lateral_offset = 150,
+})
 
 -- Finishes the spawn, so clients create the vehicle (and its physics) only once, with all the configuration above
 vehicle:FinishSpawn()

@@ -47,3 +47,25 @@ Vehicles will automatically get **four** Buoyancy Spheres, positioned around eac
 ### Character {/* #character */}
 
 Characters use a more complex system, integrated with Swimming states and animations. It uses **one** Buoyancy Sphere as well, slightly translated to make the swimming animation transitions work perfectly.
+
+
+## Waves and Scripting {/* #waves-and-scripting */}
+
+The waves of every player follow the server clock, so everyone sees the same wave at the same time, and objects float on the same surface the players see.
+
+Through the <StaticClasses.Water /> static class your scripts can:
+
+- Query the water surface at any location (height, normal, flow velocity and depth, waves included) with <MethodReference type="StaticClass" class_name="Water" method_name="GetSurfaceInfo" />, e.g. to know if something is underwater or to place things on the waves.
+- Change the waves at runtime (amplitude, wavelength, steepness and wind direction) with <MethodReference type="StaticClass" class_name="Water" method_name="SetWaveSettings" />, e.g. to make a storm.
+
+:::tip
+
+To have calm and rough regions in the same map, use more than one Water Body, each with its own **Actor Tag** and its own **Water Waves Asset**, and pass the tag to the scripting functions. Water Bodies sharing the same Water Waves Asset share their waves.
+
+:::
+
+:::info
+
+The waves need to use Gerstner Waves with the default generator for <MethodReference type="StaticClass" class_name="Water" method_name="SetWaveSettings" /> to change them. If you made a custom wave generator in Blueprint, change its variables and then call <MethodReference type="StaticClass" class_name="Water" method_name="RecomputeWaves" /> to apply them.
+
+:::

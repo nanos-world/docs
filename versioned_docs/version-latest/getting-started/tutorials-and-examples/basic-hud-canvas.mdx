@@ -20,7 +20,9 @@ A Canvas is a painting fabric which can be drawn to. The following code shows ho
 
 ```lua title="Client/Index.lua" showLineNumbers
 -- Spawns the Canvas
-HUDCanvas = Canvas(true, Color.TRANSPARENT, 0, true)
+HUDCanvas = Canvas({
+    auto_repaint_rate = 0,
+})
 
 -- Subscribes for Update event, we can only draw inside this event
 HUDCanvas:Subscribe("Update", function(self, width, height)
@@ -52,11 +54,15 @@ The example above re-renders and updates all health/ammo information ever tick, 
 
 ```lua showLineNumbers
 -- Instead of 0 in the auto_repaint_rate parameter
-HUDCanvas = Canvas(true, Color.TRANSPARENT, 0, true)
+HUDCanvas = Canvas({
+    auto_repaint_rate = 0,
+})
 
 -- Use 0.033, so it only updates every 0.033 seconds (i.e. about 30 times per second)
 -- highlight-next-line
-HUDCanvas = Canvas(true, Color.TRANSPARENT, 0.033, true)
+HUDCanvas = Canvas({
+    auto_repaint_rate = 0.033,
+})
 ```
 
 
@@ -64,7 +70,7 @@ Another further optimization is to only update when needed, for this case we wil
 
 ```lua showLineNumbers
 -- We set -1 to never auto repaint
-HUDCanvas = Canvas(true, Color.TRANSPARENT, -1, true)
+HUDCanvas = Canvas()
 
 -- Subscribes for Update event, we can only draw inside this event (as usual)
 HUDCanvas:Subscribe("Update", function(self, width, height)

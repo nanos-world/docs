@@ -24,7 +24,12 @@ local details = "Awesome Roleplay"
 local large_text = "Honk!"
 local large_image = "nanos-world-full-world"
 
-Discord.SetActivity(state, details, large_image, large_text)
+Discord.SetActivity({
+    state = state,
+    details = details,
+    large_image = large_image,
+    large_text = large_text,
+})
 ```
 
 ![How it will look like](/img/docs/discord-integration-01.webp)

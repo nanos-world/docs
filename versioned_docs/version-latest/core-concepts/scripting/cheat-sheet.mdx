@@ -52,7 +52,7 @@ More at [Classes Guide](/core-concepts/scripting/classes-guide.mdx) and <Classes
 | Set the location | `actor:SetLocation(Vector(0, 0, 100))` | <AuthorityType.AuthorityOnly /> |
 | Set the rotation | `actor:SetRotation(Rotator(0, 90, 0))` | <AuthorityType.AuthorityOnly /> |
 | Set the scale | `actor:SetScale(Vector(2, 2, 2))` | <AuthorityType.AuthorityOnly /> |
-| Attach to another actor | `actor:AttachTo(other, AttachmentRule.SnapToTarget, "", 0)` | <AuthorityType.AuthorityOnly /> |
+| Attach to another actor | `actor:AttachTo(other, AttachmentRule.SnapToTarget, "", { lifespan_when_detached = 0 })` | <AuthorityType.AuthorityOnly /> |
 | Detach | `actor:Detach()` | <AuthorityType.AuthorityOnly /> |
 | Hide or show | `actor:SetVisibility(false)` | <AuthorityType.Both /> |
 

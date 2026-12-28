@@ -52,7 +52,9 @@ my_vertical_box:AddChild(my_button)
 #### Using a WebUI as Image Brush {/* #using-a-webui-as-image-brush */}
 
 ```lua title="Client/Index.lua" showLineNumbers
-local webui = WebUI("mywebui", "https://google.com", WidgetVisibility.Hidden)
+local webui = WebUI("mywebui", "https://google.com", {
+    visibility = WidgetVisibility.Hidden,
+})
 
 local my_image = Widget(NativeWidget.Image)
 my_image:CallBlueprintEvent("SetBrushFromMaterial", webui)

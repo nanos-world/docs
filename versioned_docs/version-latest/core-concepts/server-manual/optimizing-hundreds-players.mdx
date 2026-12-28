@@ -154,7 +154,10 @@ To know when a player or an object enters or leaves an area, use a <Classes.Trig
 local actors_in_region = {}
 
 -- Spawns a 50 meters radius sphere which only detects Characters and Props
-local region = Trigger(Vector(0, 0, 100), Rotator(), 5000, TriggerType.Sphere, false, Color.RED, { "Character", "Prop" })
+local region = Trigger(Vector(0, 0, 100), Rotator(), 5000, {
+    color = Color.RED,
+    overlap_only_classes = { "Character", "Prop" },
+})
 
 region:Subscribe("BeginOverlap", function(trigger, actor)
 	actors_in_region[actor] = true
@@ -192,7 +195,7 @@ Assets.LoadAsync(effect, AssetType.Particle, function(success)
 	if (not success) then return end
 
 	-- Plays only on this client and destroys itself when finished
-	Particle(effect_location, Rotator(), effect, true, true)
+	Particle(effect_location, Rotator(), effect)
 end)
 ```
 
@@ -240,6 +243,8 @@ No network setting makes an expensive scene cheap to render. A crowd multiplies 
 * **Culling**: stop rendering small or hidden details when they can't be seen, and plan your map so not everyone can see everyone all the time.
 * **Materials, lights & effects**: simplify expensive materials, overlapping translucency, lights casting shadows and dense particles. These get heavy really fast in crowded fights.
 * **Textures & memory**: use reasonable texture sizes and streaming. Hundreds of different outfits use way more memory than a test with identical characters.
+
+For a step-by-step example, try the [crowd test](/assets-modding/creating-assets/asset-optimization-tips.mdx#crowd-test) with your own outfits and attachments.
 
 For a deeper analysis, follow Epic's guides:
 

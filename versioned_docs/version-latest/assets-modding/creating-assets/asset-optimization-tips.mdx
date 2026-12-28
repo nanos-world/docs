@@ -1,0 +1,184 @@
+---
+title: Optimizing Assets
+description: How to reduce your Asset Pack's download size and improve performance in game
+sidebar_position: 7
+tags: [assets, optimization, performance]
+---
+
+
+How to reduce your Asset Pack's download size and improve performance in game.
+
+A backpack looks fine on your Character in the editor. Now put it on 100 players standing in the same square, even if everyone uses the same mesh you still have 100 backpacks to draw! This page goes through what makes your assets heavy to download and to render, and how to find what is slowing your game down.
+
+
+## Where to Start {/* #where-to-start */}
+
+| My problem is... | Look at |
+| :--- | :--- |
+| Players take too long to download my Asset Pack | [Download Size](#reducing-download-size) |
+| FPS drops when looking at the town square | [Repeated meshes](#maps--static-meshes) and [lights](#lights--shadows) |
+| FPS drops when players meet up | [Outfits and attachments](#crowd-test) |
+| Textures get blurry when there are a lot of different outfits | [Texture Streaming](#texture-streaming) |
+| FPS drops during a firefight | [Particles and sounds](#particles--sounds) |
+
+When testing, always use the same camera angle, resolution and graphics settings, and wait for the textures to finish loading. Change one thing at a time and compare the frame time in milliseconds (at 60 FPS you have about `16.7 ms` per frame), it's much easier to compare than FPS.
+
+
+## Reducing Download Size {/* #reducing-download-size */}
+
+Players download your Asset Packs when joining a server, so the smaller they are the faster they can jump into the game. Before changing anything, [Cook & Install](/assets-modding/creating-assets/importing-assets.mdx#cook--install) your Asset Pack and write down the size of the installed folder. Then cook again after each change to see how much you saved.
+
+:::tip
+
+Always compare the cooked folder, not your source files. Unreal converts PNGs and WAVs when cooking, so a PNG that got 3 times smaller might barely change the download.
+
+:::
+
+
+### Unused Assets {/* #unused-assets */}
+
+It's really common to buy a whole city pack on Fab and use only a bench from it. Every asset inside the Asset Pack's folders is shipped, including demo maps and all the other props, so delete what you don't use.
+
+* **Size Map**: right-click an asset in the Content Browser and open **Size Map** to see what it pulls with it (e.g. a 4K texture used by the bench's wood Material).
+* **Reference Viewer**: check it before deleting anything. It doesn't know about assets your Lua scripts spawn by name, so search your scripts too.
+* **nanos world Content**: every player already has it, so [use it](/assets-modding/creating-assets/adk-assets-development-kit.mdx#nanos-world-content) when you can.
+* **Shared assets**: if several of your Asset Packs use the same assets, move them to a [shared Asset Pack](/assets-modding/creating-assets/importing-assets.mdx#using-content-from-outside-the-pack) and require it in each one, so players download them only once.
+* **Color variations**: a tint parameter in a Material Instance is much smaller than a new set of textures.
+
+
+### Texture Resolution & Compression {/* #texture-resolution--compression */}
+
+Textures are usually the heaviest part of an Asset Pack. We recommend at most `2048x2048` for most textures, each one takes about `5 MB` on disk.
+
+To try a smaller resolution without touching your source image, open the texture and lower **Maximum Texture Size** in its details. Then look at the asset in game from as close as players can get.
+
+| Resolution | Size compared to 2K | Good for |
+| :--- | :--- | :--- |
+| **512x512** | 1/16 | Small props (e.g. a soda can) |
+| **1024x1024** | 1/4 | Furniture and street props |
+| **2048x2048** | 1 | Detailed objects seen up close |
+| **4096x4096** | 4x | Only if it really looks blurry at 2K |
+
+Also check the **Compression Settings** of each texture: normal maps must use `Normalmap`, for example. If a texture doesn't use the alpha channel, enable **Compress Without Alpha** to make it smaller.
+
+
+### Channel Packing {/* #channel-packing */}
+
+Ambient Occlusion, Roughness and Metallic are grayscale masks, so you can pack them into the red, green and blue channels of a single texture (usually called ORM) instead of shipping 3 textures. They must have the same resolution and UVs. Disable **sRGB** on it, as it holds masks and not colors, and connect each channel to its input in the Material.
+
+
+### Meshes & Animations {/* #meshes--animations */}
+
+* **Meshes**: a lot of assets come with way more detail than players will ever see. Simplify the source mesh and remove faces that are always hidden. LODs don't help here: they improve performance, but each LOD is an extra mesh in your download.
+* **Animations**: they often come in big bundles, ship only the ones you use and trim unused frames. A stronger compression makes them smaller but less precise, so check hands and feet after changing it.
+
+
+### Sounds {/* #sounds */}
+
+Trim the silence at the end of your sounds, it still takes space. Sounds coming from a single point (e.g. a gunshot or a door) can be mono, which is half the size of stereo. After changing the compression, listen to them in game, artifacts are easy to miss in the editor.
+
+
+## Improving Runtime Performance {/* #improving-runtime-performance */}
+
+A small download doesn't mean your assets are cheap to render. Shadows, materials and the number of objects on screen add up quickly, especially in the busiest part of your map, so test there.
+
+
+### Characters & Outfits {/* #characters--outfits */}
+
+A body, hair, shirt, pants, shoes, backpack and weapon are already **7 meshes** per player, so **700 meshes** for 100 players. And each Material Slot is drawn separately, a mesh with 3 Material Slots costs about the same as 3 meshes.
+
+* **Rigid accessories** (e.g. glasses or a helmet): make them Static Meshes, they are cheaper than Skeletal Meshes.
+* **Clothes**: simplify their distant LODs and remove the bones they don't need.
+* **Cloth simulation**: it runs for every Character wearing it, so test it with a whole crowd moving.
+
+
+#### Crowd Test {/* #crowd-test */}
+
+A quick way to find out how your outfits behave with a lot of players:
+
+1. Pick a busy spot in your map and fill it with Characters using the same base outfit. Write down the frame time.
+2. Equip the same backpack on everyone. If the frame time goes up a lot, try again with fewer Material Slots on it.
+3. Give everyone a different outfit and check the texture memory. If everyone uses the same shirt, its texture is loaded only once, which can hide a memory problem.
+4. Walk away from the crowd and watch the LODs changing, and for gaps between the clothes and the body.
+
+
+### Maps & Static Meshes {/* #maps--static-meshes */}
+
+Scenery that never changes should be placed directly in your Level, not spawned by scripts. If only a few trees can be chopped down, spawn only those and keep the rest as foliage.
+
+* **Repeated meshes** (e.g. benches and lamp posts): use foliage or Instanced Static Mesh components, they draw a lot of copies of the same mesh at once. All copies must use the same mesh and Materials. Scripts can do the same with <Classes.InstancedStaticMesh />.
+* **Distant meshes**: [set up LODs](/assets-modding/creating-assets/static-meshes/static-meshes.mdx#setting-up-lods) and walk towards them to check they don't pop.
+* **Small details** (e.g. pebbles): a Cull Distance Volume hides them when far away. Check it from a moving vehicle too, popping is easier to notice at speed.
+* **Long streets**: if players can see most of your map at once, a bend in the road or a building blocking the view helps more than any setting.
+
+
+### Collisions {/* #collisions */}
+
+The collision shapes you set up in your [Static Mesh](/assets-modding/creating-assets/static-meshes/static-meshes.mdx#setting-up-collisions) are the ones used in game, so keep them simple: a few boxes, capsules or convex shapes are much cheaper than **Use Complex Collision As Simple** (the mesh itself as collision). A crate usually needs just one box. For a doorway, keep the opening clear and make sure players can walk and shoot through it.
+
+For Props and Static Meshes spawned by scripts, nanos world sets the collision profile itself (scripts can change it with <Enums>CollisionType</Enums>). In your own Level, you are the one setting it on the actors you place:
+
+* **Decorative details**: set their collision preset to `NoCollision`.
+* **Generate Overlap Events**: disable it when nothing uses it, otherwise the actor checks for overlaps every time it moves.
+
+For your Character meshes, every body and constraint in the Physics Asset is simulated when they ragdoll, keep only the ones you need.
+
+
+### Materials {/* #materials */}
+
+Use **Opaque** for solid surfaces, **Masked** for cutouts like fences, and **Translucent** only when you really need partial transparency. Each translucent layer draws the same pixels again, so glass behind smoke behind glass gets expensive fast.
+
+Use Material Instances for variations, and keep the number of textures in the parent Material low, each one is read for every pixel. On distant foliage, disabling World Position Offset saves a lot and players usually won't notice the difference.
+
+
+### Texture Streaming {/* #texture-streaming */}
+
+Unreal only loads the resolution each texture needs for its current distance, and this needs mipmaps. So keep mipmaps on every texture used in 3D, and leave **Never Stream** off unless the texture really needs to be fully loaded all the time.
+
+If the streaming pool runs out of memory, textures get blurry. Start with the biggest textures visible on screen and [lower their resolution](#texture-resolution--compression). Tiling a shared texture (e.g. bricks) across your buildings is also much cheaper than a big unique texture for every wall.
+
+
+### Lights & Shadows {/* #lights--shadows */}
+
+Every light casting shadows draws the objects around it once more. For a street full of lamps, turn off **Cast Shadows** on all of them, compare the GPU time, and only turn it back on where it really helps. Also reduce the **Attenuation Radius** where lights overlap more than needed. This is for the lights placed in your Level, lights spawned by scripts get both from the <Classes.Light /> constructor (`cast_shadows` and `attenuation_radius`).
+
+For small glowing things (e.g. a button on a dashboard), an emissive Material is often enough, without a light at all.
+
+
+### Particles & Sounds {/* #particles--sounds */}
+
+Test with several players shooting at once in a small room. Look through the smoke from up close, then watch the same fight from across the street.
+
+* **Niagara**: effects covering most of the screen are the expensive ones. Reduce overlapping particles, avoid particle collisions and set a max distance for small effects like sparks.
+* **Sounds**: how far each sound is heard comes from the script spawning it (`falloff_distance` in <Classes.Sound />), not from your sound asset, and nanos world already limits how many copies of a sound play at once. On your side, keep them short and [trim their tails](#sounds).
+
+
+## Profiling in the ADK {/* #profiling-in-the-adk */}
+
+The Unreal Editor has a few view modes and console commands to find out what is taking your frame time:
+
+| Tool | What it shows |
+| :--- | :--- |
+| **`stat unit`** | Game, Draw and GPU times, the biggest one is your bottleneck |
+| **`stat gpu`** | What the GPU spends time on (e.g. shadows or translucency) |
+| **`stat scenerendering`** | Draw calls, useful before and after instancing or removing Material Slots |
+| **`stat streaming`** | How much of the texture pool is used while you explore the map |
+| **Shader Complexity** | How expensive each Material is, from green (cheap) to red and white (expensive) |
+| **Quad Overdraw** | Pixels drawn several times, usually by tiny triangles or stacked translucent surfaces |
+| **Light Complexity** | Areas lit by a lot of dynamic lights |
+| **LOD Coloration** | Which LOD each mesh is using |
+
+The editor is just a first check, always repeat your test [in game](/assets-modding/creating-assets/adk-assets-development-kit.mdx#testing-with-play) with your game-mode running. To test a full server, follow:
+
+<ReferenceLink href="core-concepts/server-manual/optimizing-hundreds-players">Optimizing for Hundreds of Players</ReferenceLink>
+
+<ReferenceLink href="https://dev.epicgames.com/documentation/en-us/unreal-engine/introduction-to-performance-profiling-and-configuration-in-unreal-engine?application_version=5.7">Unreal Engine Performance Profiling</ReferenceLink>
+
+
+## Before Publishing {/* #before-publishing */}
+
+- [ ] Compare the cooked Asset Pack size before and after your changes.
+- [ ] Run the [Crowd Test](#crowd-test) with different outfits and attachments.
+- [ ] Check collisions, shadows and LODs on foot and in a vehicle.
+- [ ] Compare frame times and texture memory in the busiest part of your map.
+- [ ] Join your server and make sure every asset your scripts spawn still works.

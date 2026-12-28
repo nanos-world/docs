@@ -34,7 +34,9 @@ door:SetMaterialColorParameter("Tint", Color.RED)
 
 ```lua title="Client/Index.lua" showLineNumbers
 -- Spawned on the client: only this player sees it
-local marker = Particle(Vector(0, 0, 200), Rotator(), "nanos-world::P_Fire", false, true)
+local marker = Particle(Vector(0, 0, 200), Rotator(), "nanos-world::P_Fire", {
+    auto_destroy = false,
+})
 ```
 
 :::tip

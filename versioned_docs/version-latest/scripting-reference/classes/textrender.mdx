@@ -11,13 +11,10 @@ tags: [class]
 ## 🎒 Examples {/* #examples */}
 
 ```lua showLineNumbers
-local my_text_render = TextRender(
-    Vector(-100, 200, 300),
-    Rotator(),
-    "My Awesome Text",
-    40, -- Text Size
-    Color.RED
-)
+local my_text_render = TextRender(Vector(-100, 200, 300), Rotator(), "My Awesome Text", {
+    word_size = 40, -- Text Size
+    color = Color.RED,
+})
 ```
 
 <ReferenceLink href="getting-started/tutorials-and-examples/name-tags">Nametags</ReferenceLink>

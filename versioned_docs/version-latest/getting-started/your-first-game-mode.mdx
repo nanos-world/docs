@@ -227,7 +227,7 @@ Now on the **client**, let's display the local player's kills on the screen usin
 
 ```lua title="Packages/my-deathmatch/Client/Index.lua" showLineNumbers
 -- Spawns a Canvas which only repaints when we ask (auto_repaint_rate = -1)
-HUD = Canvas(true, Color.TRANSPARENT, -1, true)
+HUD = Canvas()
 
 HUD:Subscribe("Update", function(self, width, height)
     local local_player = Client.GetLocalPlayer()

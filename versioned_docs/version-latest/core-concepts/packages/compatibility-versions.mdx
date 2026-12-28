@@ -40,6 +40,78 @@ The **Compatibility Mode** is a feature that aims to keep old and unmaintained p
 To use the following features, you must update your Package's `compatibility_version` setting in the Package.toml to at least that version (exact that version or bigger).
 
 
+### Version `1.177` {/* #version-1177 */}
+
+This update changes methods with many optional parameters to take them in a table, by name, instead of positional parameters. You pass only what you want to change, in any order.
+
+Methods that configure something (like `VehicleWheeled:SetWheel()` or `Character:SetBrakingSettings()`) take a table with the settings, and only the keys you pass change: the rest keeps its current value. Each of them has a matching getter returning the same table, so a setting can be read, changed and set back.
+
+Methods with a long tail of optional parameters (like `Character:PlayAnimation()` or `Actor:AttachTo()`) keep their essential parameters as they are and take the rest in a last `options` table, where any key left out uses its default value.
+
+```lua showLineNumbers
+-- Before 1.177: every parameter up to the one you want to change
+vehicle:SetWheel(0, "Wheel_Front_Left", 27, 18, 45, Vector(), true, true, false)
+
+-- Since 1.177: only the settings you want, by name
+vehicle:SetWheel(0, {
+    bone_name = "Wheel_Front_Left",
+    radius = 27,
+    width = 18,
+    max_steer_angle = 45,
+    is_affected_by_handbrake = false,
+})
+
+-- Before 1.177: every parameter up to the blend out time
+character:PlayAnimation("nanos-world::A_Mannequin_Taunt_Bow", AnimationSlotType.FullBody, false, 0.25, 0.5)
+
+-- Since 1.177: the animation and slot, then only the options you want
+character:PlayAnimation("nanos-world::A_Mannequin_Taunt_Bow", AnimationSlotType.FullBody, {
+    blend_out_time = 0.5,
+})
+```
+
+Entity constructors got the same change in this update, and their old positional form is now deprecated and will be removed in a future version.
+
+Methods that take a table with the settings, and their new getters:
+
+- <MethodReference type="Class" class_name="VehicleWheeled" method_name="SetWheel" show_class_name /> and <MethodReference type="Class" class_name="VehicleWheeled" method_name="GetWheel" show_class_name />
+- <MethodReference type="Class" class_name="VehicleWheeled" method_name="SetEngineSetup" show_class_name /> and <MethodReference type="Class" class_name="VehicleWheeled" method_name="GetEngineSetup" show_class_name />
+- <MethodReference type="Class" class_name="VehicleWheeled" method_name="SetTransmissionSetup" show_class_name /> and <MethodReference type="Class" class_name="VehicleWheeled" method_name="GetTransmissionSetup" show_class_name />
+- <MethodReference type="Class" class_name="VehicleWheeled" method_name="SetAerodynamicsSetup" show_class_name /> and <MethodReference type="Class" class_name="VehicleWheeled" method_name="GetAerodynamicsSetup" show_class_name />
+- <MethodReference type="Class" class_name="Vehicle" method_name="SetDoor" show_class_name /> and <MethodReference type="Class" class_name="Vehicle" method_name="GetDoor" show_class_name />
+- <MethodReference type="Class" class_name="Pawn" method_name="SetBrakingSettings" show_class_name /> and <MethodReference type="Class" class_name="Pawn" method_name="GetBrakingSettings" show_class_name />
+- <MethodReference type="Class" class_name="Character" method_name="SetAccelerationSettings" show_class_name /> and <MethodReference type="Class" class_name="Character" method_name="GetAccelerationSettings" show_class_name />
+- <MethodReference type="Class" class_name="Character" method_name="SetPhysicalAnimationSettings" show_class_name /> and <MethodReference type="Class" class_name="Character" method_name="GetPhysicalAnimationSettings" show_class_name />
+- <MethodReference type="Class" class_name="CharacterSimple" method_name="SetSpringArmSettings" show_class_name /> and <MethodReference type="Class" class_name="CharacterSimple" method_name="GetSpringArmSettings" show_class_name />
+- <MethodReference type="Class" class_name="Cable" method_name="SetLinearLimits" show_class_name /> and <MethodReference type="Class" class_name="Cable" method_name="GetLinearLimits" show_class_name />
+- <MethodReference type="Class" class_name="Cable" method_name="SetAngularLimits" show_class_name /> and <MethodReference type="Class" class_name="Cable" method_name="GetAngularLimits" show_class_name />
+- <MethodReference type="Class" class_name="Cable" method_name="SetLinearMotorPositionSettings" show_class_name /> and <MethodReference type="Class" class_name="Cable" method_name="GetLinearMotorPositionSettings" show_class_name />
+- <MethodReference type="Class" class_name="Cable" method_name="SetLinearMotorVelocitySettings" show_class_name /> and <MethodReference type="Class" class_name="Cable" method_name="GetLinearMotorVelocitySettings" show_class_name />
+- <MethodReference type="Class" class_name="Text3D" method_name="SetTextSettings" show_class_name /> and <MethodReference type="Class" class_name="Text3D" method_name="GetTextSettings" show_class_name />
+- <MethodReference type="Class" class_name="Text3D" method_name="SetGlyphSettings" show_class_name /> and <MethodReference type="Class" class_name="Text3D" method_name="GetGlyphSettings" show_class_name />
+- <MethodReference type="Class" class_name="Grenade" method_name="SetDamage" show_class_name /> and <MethodReference type="Class" class_name="Grenade" method_name="GetDamage" show_class_name />
+
+Methods that take a table with the settings, where a key left out uses its default value:
+
+- <MethodReference type="StaticClass" class_name="Chat" method_name="SetConfiguration" show_class_name />
+- <MethodReference type="StaticClass" class_name="PostProcess" method_name="SetFilm" show_class_name />
+- <MethodReference type="StaticClass" class_name="PostProcess" method_name="SetExposure" show_class_name />
+- <MethodReference type="StaticClass" class_name="Discord" method_name="SetActivity" show_class_name />
+
+Methods that take their optional parameters in a last `options` table:
+
+- <MethodReference type="Class" class_name="Actor" method_name="AttachTo" show_class_name />
+- <MethodReference type="Class" class_name="Pawn" method_name="Follow" show_class_name />
+- <MethodReference type="Class" class_name="Pawn" method_name="AddSkeletalMeshAttached" show_class_name />, also on <MethodReference type="Class" class_name="Vehicle" method_name="AddSkeletalMeshAttached" show_class_name /> and <MethodReference type="Class" class_name="Pickable" method_name="AddSkeletalMeshAttached" show_class_name />
+- <MethodReference type="Class" class_name="Pawn" method_name="AddStaticMeshAttached" show_class_name />, also on <MethodReference type="Class" class_name="Vehicle" method_name="AddStaticMeshAttached" show_class_name /> and <MethodReference type="Class" class_name="Pickable" method_name="AddStaticMeshAttached" show_class_name />
+- <MethodReference type="Class" class_name="Character" method_name="PlayAnimation" show_class_name />, also on <MethodReference type="Class" class_name="CharacterSimple" method_name="PlayAnimation" show_class_name />, <MethodReference type="Class" class_name="Vehicle" method_name="PlayAnimation" show_class_name /> and <MethodReference type="Class" class_name="Weapon" method_name="PlayAnimation" show_class_name />
+- <MethodReference type="Class" class_name="Player" method_name="StartCameraFade" show_class_name />
+- <MethodReference type="Class" class_name="Widget" method_name="SpawnWidget3D" show_class_name />
+- <MethodReference type="StaticClass" class_name="Client" method_name="PlayCameraShake" show_class_name />
+- <MethodReference type="StaticClass" class_name="HTTP" method_name="Request" show_class_name />
+- <MethodReference type="StaticClass" class_name="HTTP" method_name="RequestAsync" show_class_name />
+
+
 ### Version `1.144` {/* #version-1144 */}
 
 This update changes all `AddSkeletalMeshAttached` methods interface, adding `4` new parameters to it and changing the order of the parameters.

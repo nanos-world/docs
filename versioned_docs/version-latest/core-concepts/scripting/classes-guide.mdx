@@ -95,7 +95,10 @@ Use `SpawnMode.Manual` when spawning an Entity directly, and call <MethodReferen
 
 ```lua title="Server/Index.lua" showLineNumbers
 -- Spawns a Prop deferred, it is not sent to the clients yet
-local prop = Prop(Vector(0, 0, 100), Rotator(), "nanos-world::SM_Cube", CollisionType.Normal, true, GrabMode.Auto, CCDMode.Auto, SpawnMode.Manual)
+local prop = Prop(Vector(0, 0, 100), Rotator(), "nanos-world::SM_Cube", {
+    collision_type = CollisionType.Normal,
+    spawn_mode = SpawnMode.Manual,
+})
 
 -- Configures it, nothing is sent to the clients yet
 prop:SetScale(Vector(2, 2, 2))
