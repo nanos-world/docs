@@ -66,7 +66,13 @@ A WebUI is silent by default: its audio only plays through a <Classes.Sound /> s
 
 ```lua title="Client/Index.lua" showLineNumbers
 -- Spawns a hidden 1280x720 WebUI playing a YouTube video
-local tv_ui = WebUI("TV", "https://www.youtube.com/embed/VIDEO_ID?autoplay=1", WidgetVisibility.Hidden, false, false, 1280, 720)
+local tv_ui = WebUI("TV", "https://www.youtube.com/embed/VIDEO_ID?autoplay=1", {
+    visibility = WidgetVisibility.Hidden,
+    is_transparent = false,
+    auto_resize = false,
+    width = 1280,
+    height = 720,
+})
 
 -- Spawns the TV mesh and paints the WebUI on it
 local tv = StaticMesh(Vector(0, 0, 200), Rotator(), "nanos-world::SM_Cube")

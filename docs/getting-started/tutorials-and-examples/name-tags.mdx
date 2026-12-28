@@ -30,10 +30,10 @@ function AddNametag(pawn)
     })
 
     -- Attaches it to the pawn and saves it to the pawn's values
-    nametag:AttachTo(pawn, nil, nil,
-        0, -- Destroy on detach to automatically clean the TextRender when the pawn is destroyed. (Player leave)
-        true -- use_absolute_rotation to prevent text rotation issues when the pawn turns.
-    )
+    nametag:AttachTo(pawn, AttachmentRule.SnapToTarget, "", {
+        lifespan_when_detached = 0, -- Destroy on detach to automatically clean the TextRender when the pawn is destroyed. (Player leave)
+        use_absolute_rotation = true, -- Prevents text rotation issues when the pawn turns
+    })
     nametag:SetRelativeLocation(Vector(0, 0, 105))
 
     pawn:SetValue("Nametag", nametag)
