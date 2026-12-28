@@ -34,6 +34,9 @@
     "react-markdown": "^10.1.0",
     "webpack": "^5.95.0"
   },
+  "resolutions": {
+    "mermaid": "^13.0.0"
+  },
   "browserslist": {
     "production": [
       ">0.5%",

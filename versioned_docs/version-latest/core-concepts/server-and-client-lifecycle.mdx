@@ -127,6 +127,7 @@ flowchart TD
 		--> TriggerAllPackagesOnLoadEvent["Trigger the 'Load' Event of all Packages"]:::event
 		--> TriggerServerPlayerSpawnEvent["Server creates the Player and triggers its 'Spawn' Event on Server"]:::event
 		--> InitializeEntitiesFromServer["Initialize Entities from Server"]
+		--> ReceiveGlobalValues["Receive the synchronized Global Values (Server.SetValue)"]
 		--> SpawnLocalPlayer["Spawn Local Player and trigger Client 'SpawnLocalPlayer' Event"]:::event
 		--> TriggerEntitiesSpawnedEvent["Trigger Entities 'Spawn' Event"]:::event
 		--> ExecuteEntitiesPostLoad["`Execute Entities 'PostLoad' Actions (**Player** Possess; **Character** Pickup, Enter Vehicle, Grab Prop; **Actor** Attach, **Cable** Attach, etc)`"]

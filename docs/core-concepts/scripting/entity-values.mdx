@@ -61,10 +61,21 @@ To list all keys set in an entity, use <MethodReference type="Class" class_name=
 Server.SetValue("round_number", 1, true)
 ```
 
+When a player joins, the global synchronized values are sent together with the entities, after all client Packages have loaded. They are not available yet while `Client/Index.lua` is running or in the Package `Load` event, so read them from <EventReference type="StaticClass" class_name="Client" event="SpawnLocalPlayer" show_class_name /> onwards:
+
+```lua title="Client/Index.lua" showLineNumbers
+-- The values set before joining are already here
+Client.Subscribe("SpawnLocalPlayer", function(local_player)
+    Console.Log("Current round: %d", Client.GetValue("round_number", 0))
+end)
+```
+
 
 ## Listening to Value Changes {/* #listening-to-value-changes */}
 
 The <EventReference type="Class" class_name="Entity" event="ValueChange" /> event is triggered whenever a value changes, also on clients for synchronized values. <StaticClasses.Server /> and <StaticClasses.Client /> have their own `ValueChange` event for global values.
+
+The values an entity already has when it spawns on the client don't trigger `ValueChange`, read them in its <EventReference type="Class" class_name="Entity" event="Spawn" /> event. The same goes for the global values received when joining, read them in <EventReference type="StaticClass" class_name="Client" event="SpawnLocalPlayer" show_class_name />.
 
 ```lua title="Client/Index.lua" showLineNumbers
 Player.Subscribe("ValueChange", function(player, key, value)
