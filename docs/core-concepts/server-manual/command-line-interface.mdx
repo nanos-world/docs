@@ -75,11 +75,17 @@ Although the help output shows commas, several names must be separated by **spac
 | `update assets [ASSET_NAMES...]` | Update Asset Packs from the Vault |
 | `add package [PACKAGE_NAME]` | Creates a new local Package in an interactive way |
 | `add assets [ASSET_NAME]` | Creates a new local Asset Pack in an interactive way |
-| `upload package [PACKAGE_NAME]` | Uploads a new version of a Package to the Vault (requires a `token`) |
-| `upload assets [ASSET_NAME]` | Uploads a new version of an Asset Pack to the Vault (requires a `token`) |
+| `upload package [PACKAGE_NAME]` | Uploads a new version of a Package to the Vault (requires a [`token`](/vault-and-store/store.mdx#using-the-token-in-the-server) with the `content:read` and `store:publish` scopes) |
+| `upload assets [ASSET_NAME]` | Uploads a new version of an Asset Pack to the Vault (requires a [`token`](/vault-and-store/store.mdx#using-the-token-in-the-server) with the `content:read` and `store:publish` scopes) |
 | `check` | Check for Updates |
 | `help` | Display all Commands |
 | `stop` | Stops the CLI |
+
+:::info
+
+You don't need a token to install or update published Packages and Asset Packs. For the unpublished ones from you or your Teams, set a [`token`](/vault-and-store/store.mdx#using-the-token-in-the-server) with the `content:read` scope. They need at least one released version.
+
+:::
 
 
 ## Running the CLI in One-Liner/Direct mode {/* #running-the-cli-in-one-linerdirect-mode */}

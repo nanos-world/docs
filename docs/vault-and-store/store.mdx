@@ -135,7 +135,7 @@ A request the token's scopes don't cover is refused with `403`. Public reads, li
 
 Paste your token in the `token` field of your server's `Config.toml`, or pass it with `--token` in the command line, and you are authenticated to run CLI commands!
 
-The server needs `profile:read` and `content:read` to list your Teams and fetch your own unpublished Resources, plus `store:publish` if you upload from it.
+The server needs `content:read` to fetch your own unpublished Resources, plus `store:publish` if you upload from it.
 
 ```toml title="Config.toml"
 [secrets]
