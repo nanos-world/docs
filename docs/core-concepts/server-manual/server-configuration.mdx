@@ -262,7 +262,7 @@ nanos world counts on (for now) 3 built-in maps: `default-blank-map`, `default-e
 | **`ban`** | `<steam_id> <reason>` | Bans a player by their Steam ID, connected or not |
 | **`unban`** | `<steam_id>` | Removes a player's ban |
 | **`map`** | `<map_package>` | Changes the map to another map Package, reloading all Packages and reconnecting the Players |
-| **`restart`** |  | Restarts the server, reloading all Packages and reconnecting the Players |
+| **`restart`** | `--reload_config` `--map <map>` `--game_mode <game_mode>` `--packages <a,b>` `--assets <a,b>` | Restarts the server, reloading all Packages and reconnecting the Players. All parameters are optional: `--reload_config` reads the `[game]` (except `loading_screen`) and `[custom_settings]` sections of `Config.toml` again, the others change what the server runs without saving it to the file |
 | **`stop`** |  | Stops the server |
 | **`players`** |  | Lists all Players connected, with their Steam IDs |
 | **`password`** | `<new_password>` | Changes the server password |

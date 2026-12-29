@@ -323,6 +323,8 @@ export const Structs = {
 
 // Defines Struct Types components
 export const UtilityClasses = {
+	Crypto: () => BaseUtilityClass("Crypto"),
+	Encoding: () => BaseUtilityClass("Encoding"),
 	JSON: () => BaseUtilityClass("JSON"),
 	TOML: () => BaseUtilityClass("TOML"),
 	NanosMath: () => BaseUtilityClass("NanosMath"),

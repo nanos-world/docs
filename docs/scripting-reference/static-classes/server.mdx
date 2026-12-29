@@ -24,6 +24,16 @@ end)
 Server.Subscribe("Tick", function(delta_time)
     Console.Log("Tick: " .. delta_time)
 end)
+
+-- restarts the server with another game-mode and map
+Server.Restart({
+    game_mode = "my-game-mode",
+    map = "my-map",
+    custom_settings = { rounds = 5 }
+})
+
+-- restarts the server reading Config.toml again
+Server.Restart({ reload_config = true })
 ```
 
 

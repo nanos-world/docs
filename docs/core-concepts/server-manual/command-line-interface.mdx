@@ -48,21 +48,25 @@ After started, if you type `help` you can see all the available commands:
 INFO  Starting nanos world CLI - Command Line Interface (beta)
 nanos world cli> help
 INFO  Available commands:
-	- stop
-	- help
-	- update [package|assets] NAME1, NAME2...
-	- install [package|assets] NAME1, NAME2...
-	- add [package|assets] NAME
+	- install package|assets NAME...
+		Installs from the Vault, with the requirements
+	- update package|assets NAME...
+		Updates from the Vault
 	- check
+		Checks for updates
+	- add package|assets NAME
+		Creates a new one locally
+	- version package|assets NAME [patch|minor|major|X.Y.Z]
+		Shows or changes the local version
+	- upload package|assets NAME [--bump patch|minor|major|X.Y.Z] [--changelog "TEXT"] [--release]
+		Uploads a new version to the Store
+	- help
+		Shows all commands
+	- stop
+		Stops the CLI
 
 nanos world cli>
 ```
-
-:::note
-
-Although the help output shows commas, several names must be separated by **spaces**, e.g. `install package sandbox battlefield-kill-ui`. The `upload` command is also available, see the table below.
-
-:::
 
 
 ## All CLI Commands {/* #all-cli-commands */}
@@ -75,8 +79,10 @@ Although the help output shows commas, several names must be separated by **spac
 | `update assets [ASSET_NAMES...]` | Update Asset Packs from the Vault |
 | `add package [PACKAGE_NAME]` | Creates a new local Package in an interactive way |
 | `add assets [ASSET_NAME]` | Creates a new local Asset Pack in an interactive way |
-| `upload package [PACKAGE_NAME]` | Uploads a new version of a Package to the Vault (requires a [`token`](/vault-and-store/store.mdx#using-the-token-in-the-server) with the `content:read` and `store:publish` scopes) |
-| `upload assets [ASSET_NAME]` | Uploads a new version of an Asset Pack to the Vault (requires a [`token`](/vault-and-store/store.mdx#using-the-token-in-the-server) with the `content:read` and `store:publish` scopes) |
+| `version package [PACKAGE_NAME]` | Shows the version of a local Package, or changes it (see [Changing the Version](#changing-the-version)) |
+| `version assets [ASSET_NAME]` | Shows the version of a local Asset Pack, or changes it |
+| `upload package [PACKAGE_NAME]` | Uploads a new version of a Package to the Store (see [Uploading new Versions](#uploading-new-versions)) |
+| `upload assets [ASSET_NAME]` | Uploads a new version of an Asset Pack to the Store |
 | `check` | Check for Updates |
 | `help` | Display all Commands |
 | `stop` | Stops the CLI |
@@ -84,6 +90,45 @@ Although the help output shows commas, several names must be separated by **spac
 :::info
 
 You don't need a token to install or update published Packages and Asset Packs. For the unpublished ones from you or your Teams, set a [`token`](/vault-and-store/store.mdx#using-the-token-in-the-server) with the `content:read` scope. They need at least one released version.
+
+:::
+
+
+## Changing the Version {/* #changing-the-version */}
+
+The `version` command changes only the `version` in the `Package.toml` or `Assets.toml`, your comments and formatting are kept:
+
+```shell
+# Shows the current version
+version package sandbox
+
+# 4.11.0 -> 4.12.0 (it can be patch, minor or major)
+version package sandbox minor
+
+# Sets an exact version
+version package sandbox 5.0.0
+```
+
+
+## Uploading new Versions {/* #uploading-new-versions */}
+
+The `upload` command needs a [`token`](/vault-and-store/store.mdx#using-the-token-in-the-server) with the `content:read` and `store:publish` scopes. The version of your Package or Asset Pack must be greater than the one released in the Store.
+
+You can change the version, write the changelog and release it, all in a single command:
+
+```shell
+upload package sandbox --bump minor --changelog "Fixed the Physics Gun" --release
+```
+
+| Option | Description |
+| :--- | :--- |
+| `--bump` | Changes the version before uploading, with the same values of the `version` command. If the upload fails, the previous version is restored |
+| `--changelog` | The changelog of this version, between double quotes. Without it, we use the text below the heading of this version in the `CHANGELOG.md` of your Package or Asset Pack (e.g. `## 4.12.0` or `## [4.12.0] - 2026-12-31`), if there is one |
+| `--release` | Releases the version as soon as it is approved by the [validation](/vault-and-store/store.mdx#validation-and-release). Without it, you release it yourself in the Store |
+
+:::info
+
+The command finishes right after the upload and doesn't wait for the validation. If the version is declined it is not released, and the reason is in the **versions** section of the management page.
 
 :::
 
@@ -114,6 +159,8 @@ It is also possible to run the CLI in a direct mode, just run the command togeth
 
   </TabItem>
 </Tabs>
+
+The process exits with the code `0` if the command worked and `1` if it failed, so you can use it in scripts and CI. The token can also be passed in the command line with `--token`, instead of saving it in the `Config.toml`.
 
 
 :::tip

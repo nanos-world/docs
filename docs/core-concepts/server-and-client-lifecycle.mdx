@@ -72,7 +72,8 @@ flowchart TB
 	ChangeMap --> ServerLoop
 	subgraph ChangeMap["Change Map or Restart"]
 		direction TB
-		TriggerServerOnRestartEvent["Trigger Server 'ChangeMap' (if it's another Map) and 'Restart' Events"]:::event
+		ValidateRestart["Read Config.toml again (if requested) and validate the new Map, Game-Mode and Packages (cancels if any is invalid)"]
+		--> TriggerServerOnRestartEvent["Trigger Server 'ChangeMap' (if it's another Map) and 'Restart' Events"]:::event
 		--> ReconnectClients["Disconnect all Clients, they reconnect automatically"]
 		--> UnloadPackagesToChangeMap["Unload all Packages and trigger their 'Unload' Events"]:::event
 		--> DestroyAllEntities["Destroy all Entities"]

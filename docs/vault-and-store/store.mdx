@@ -74,7 +74,7 @@ There are several ways to upload a new version:
 
 - **Website**: in the **versions** section of the management page, drop the `.zip` file in the upload area
 - **Vault**: from within the game, see [Managing Resources Versions](/vault-and-store/vault.mdx#managing-resources-versions)
-- **CLI**: run `upload package <name>` or `upload assets <name>` on your server, see the [CLI](/core-concepts/server-manual/command-line-interface.mdx)
+- **CLI**: run `upload package <name>` or `upload assets <name>` on your server, which can also bump the version, send the changelog and release it, see the [CLI](/core-concepts/server-manual/command-line-interface.mdx#uploading-new-versions)
 - **GitHub Actions**: upload automatically on every new tag, see [Automate GitHub Releases](#automate-github-releases)
 
 ![](/img/docs/store/manage-versions.webp)
@@ -86,7 +86,7 @@ There are several ways to upload a new version:
 
 After uploading, every version goes through an automated validator, which checks the files and reads the version number, requirements and other settings from the `.toml`. While it runs the version shows as `pending`, and then as `approved` (or `declined`, with the reason).
 
-Approved versions are not public yet: add a changelog with `edit changelog` and press `release` to make it available to everyone, in the Store, in the Vault and for servers downloading it.
+Approved versions are not public yet: add a changelog with `edit changelog` and press `release` to make it available to everyone, in the Store, in the Vault and for servers downloading it. If you upload with the `--release` option of the [CLI](/core-concepts/server-manual/command-line-interface.mdx#uploading-new-versions), it is released automatically once approved.
 
 
 ## Access Tokens {/* #access-tokens */}
