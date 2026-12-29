@@ -4,6 +4,10 @@ const fs = require('fs');
 const isDev = process.env.NODE_ENV === 'development';
 const onlyEnglish = process.env.BUILD_EN_ONLY === 'true';
 
+function crowdinEditUrl(locale) {
+  return `https://crowdin.com/project/nanos-world-docs/${locale === 'zh' ? 'zh-CN' : locale}`;
+}
+
 // Points '@nanos-api' to the generated API of the locale being built (falling back to English) and keeps it in a single shared chunk
 function nanosAPIPlugin(context) {
   return {
@@ -208,7 +212,7 @@ module.exports = {
           sidebarPath: require.resolve('./sidebars.js'),
           editUrl: ({ locale, versionDocsDirPath, docPath }) => {
             if (locale !== 'en') {
-              return `https://crowdin.com/project/nanos-world-docs/${locale}`;
+              return crowdinEditUrl(locale);
             }
             // forces bleeding-edge version
             return `https://github.com/nanos-world/docs/edit/master/docs/${docPath}`;
@@ -250,7 +254,7 @@ module.exports = {
           showReadingTime: true,
           editUrl: ({ locale, blogDirPath, blogPath }) => {
             if (locale !== 'en') {
-              return `https://crowdin.com/project/nanos-world-docs/${locale}`;
+              return crowdinEditUrl(locale);
             }
             return `https://github.com/nanos-world/docs/edit/master/${blogDirPath}/${blogPath}`;
           },

@@ -125,6 +125,7 @@ flowchart TD
 		--> InitializeScriptingEngine["Initialize Lua Virtual Machine & Default Libraries"]
 		--> LoadPackages["Load Packages"]
 		--> TriggerAllPackagesOnLoadEvent["Trigger the 'Load' Event of all Packages"]:::event
+		--> SendConnected["Send 'Connected' to the Server"]
 		--> TriggerServerPlayerSpawnEvent["Server creates the Player and triggers its 'Spawn' Event on Server"]:::event
 		--> InitializeEntitiesFromServer["Initialize Entities from Server"]
 		--> ReceiveGlobalValues["Receive the synchronized Global Values (Server.SetValue)"]
@@ -144,7 +145,7 @@ flowchart TD
 		--> TriggerOnLoadEvent["Trigger Package 'Load' Event (only after the last Package is loaded)"]:::event
 	end
 
-	TriggerServerPlayerReadyEvent --> ClientLoop
+	SendConnected -->|"Timers can run before 'SpawnLocalPlayer'"| ClientLoop
 	subgraph ClientLoop["Client Loop"]
 		direction TB
 		TickEntities["`Tick Entities, Timers

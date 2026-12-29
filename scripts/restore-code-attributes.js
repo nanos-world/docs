@@ -85,16 +85,33 @@ function MatchChangedComponents(source_components, translated_components, file) 
 	return matches;
 }
 
-function RestoreFile(source_path, translation_path) {
-	const text = fs.readFileSync(translation_path, 'utf8');
-	const components = GetComponents(text);
-	const matches = MatchChangedComponents(GetComponents(fs.readFileSync(source_path, 'utf8')), components, path.relative(ROOT, translation_path));
+// Tag identifiers determine the page URLs, Crowdin expands inline lists into YAML block lists
+function RestoreTags(source, text) {
+	const frontMatter = /^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/;
+	const original = source.match(frontMatter)?.[0].match(/^tags: \[([^\r\n]+)\]$/m);
 
-	if (matches.size === 0)
+	if (!original)
+		return text;
+
+	const block = 'tags:\n  - ' + original[1].split(/, */).join('\n  - ');
+	const tags = /^tags:[ \t]*(?:\[[^\r\n]*\]|(?:\r?\n[ \t]+- [^\r\n]+)+)$/m;
+	return text.replace(frontMatter, header => header.replace(tags, value => value.replace(/\r\n/g, '\n') === block ? value : original[0]));
+}
+
+function RestoreFile(source_path, translation_path, locale) {
+	const text = fs.readFileSync(translation_path, 'utf8');
+	const sourceText = fs.readFileSync(source_path, 'utf8');
+	const components = GetComponents(text);
+	const matches = MatchChangedComponents(GetComponents(sourceText), components, path.relative(ROOT, translation_path));
+
+	// Chinese docs use the source tags, other locales have established translated tag URLs
+	const translated = locale === 'zh' ? RestoreTags(sourceText, text) : text;
+
+	if (matches.size === 0 && translated === text)
 		return 0;
 
 	let index = 0;
-	const restored = text.replace(CODE_BLOCK_OR_COMPONENT, (match, name) => {
+	const restored = translated.replace(CODE_BLOCK_OR_COMPONENT, (match, name) => {
 		if (!name)
 			return match;
 
@@ -110,7 +127,7 @@ function RestoreFile(source_path, translation_path) {
 		return 0;
 
 	fs.writeFileSync(translation_path, restored);
-	return matches.size;
+	return 1;
 }
 
 let restored_count = 0;
@@ -126,9 +143,9 @@ for (const locale of LOCALES) {
 			const source_path = path.join(ROOT, source, file);
 
 			if (fs.existsSync(source_path))
-				restored_count += RestoreFile(source_path, path.join(translation_folder, file));
+				restored_count += RestoreFile(source_path, path.join(translation_folder, file), locale);
 		}
 	}
 }
 
-console.log(`[restore-code-attributes] Restored ${restored_count} components`);
+console.log(`[restore-code-attributes] Restored tags or component attributes in ${restored_count} files`);
