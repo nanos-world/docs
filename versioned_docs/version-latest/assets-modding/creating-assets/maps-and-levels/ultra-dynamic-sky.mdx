@@ -10,17 +10,19 @@ How to use the built-in Ultra Dynamic Sky in your scripts and Maps, and how to s
 
 ![](/img/docs/sky.webp)
 
-nanos world ships with [Ultra Dynamic Sky](https://fab.com/s/77a632ad8b62) (UDS), a dynamic sky and weather system made by Everett Gunther and sold on Fab. It powers the <StaticClasses.Sky /> static class, which lets your scripts control the time of day, sun, moon, clouds, fog and weather in real time.
+nanos world ships with [Ultra Dynamic Sky](https://fab.com/s/77a632ad8b62) (UDS), a dynamic sky and weather system made by Everett Gunther and sold on Fab.
 
-There are two very different ways of using it:
-
-- **From scripts only:** your scripts call `Sky.Spawn()` and the methods from <StaticClasses.Sky />. This uses the version that comes with the game, and you don't need to own Ultra Dynamic Sky.
-- **Inside your Map:** you place the UDS actors in your Level, tweak them in the editor, or use its material functions so your materials react to rain and snow. This needs your own copy of Ultra Dynamic Sky in your ADK project.
+- **Through scripting**, you can use the <StaticClasses.Sky /> class to spawn the sky and weather with <MethodReference type="StaticClass" class_name="Sky" method_name="Spawn" show_class_name />. Use <MethodReference type="StaticClass" class_name="Sky" method_name="SetTimeOfDay" show_class_name /> to set the time of day and <MethodReference type="StaticClass" class_name="Sky" method_name="ChangeWeather" show_class_name /> to change the weather.
+- **In the Unreal Editor**, you can place UDS Actors directly in your Level, edit their Blueprints or use UDS Material Functions to make your Materials react to rain and snow.
 
 
 ## License {/* #license */}
 
-Ultra Dynamic Sky is a paid Fab product. Scripting the built-in sky is free for everyone, but if you want to use it in your Map, you must buy it on [Fab](https://fab.com/s/77a632ad8b62). And if you want to use a different version than ours, you must cook your version yourself and ship it in an Asset Pack.
+Since nanos world already ships a cooked version of Ultra Dynamic Sky, you don't need to purchase it to use it through scripting.
+
+If you want to use or customize UDS assets directly in the Unreal Editor, you need your own copy of [Ultra Dynamic Sky from Fab](https://fab.com/s/77a632ad8b62) to access its source assets.
+
+If you use a different version of UDS than the one included in nanos world, you must [cook it and ship it in your Asset Pack](#shipping-your-own-version).
 
 
 ## Using It from Scripts {/* #using-it-from-scripts */}
