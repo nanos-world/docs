@@ -1,8 +1,10 @@
 ---
 title: Sandbox Game Mode
 description: Learn how the Sandbox Game Mode works and how to extend and integrate with it through scripting
+sidebar_position: 0
 tags: [tutorial-example, scripting, assets]
 ---
+
 
 Learn how the Sandbox Game Mode works and how to extend and integrate with it through scripting.
 
@@ -13,7 +15,7 @@ It is completely made through scripting, meaning it is possible to customize it 
 
 ## Basic Concepts {/* #basic-concepts */}
 
-The Sandbox Game Mode exports a global variable `Sandbox` that is accessible through any loaded package, which contains all the methods and properties related to it. You can use this variable to interact with the game mode and extend its features from your packages.
+The Sandbox Game Mode exports a global variable `Sandbox` that is accessible through any loaded package, which contains all the methods and properties related to it. You can use this variable to interact with the game mode and extend its features from your packages. The Client handles menus and input, while the Server spawns items and keeps track of who spawned them. For example, adding a category only needs Client code.
 
 :::tip
 
@@ -31,6 +33,7 @@ end)
 :::
 
 Its features are divided in several sub-systems, the main ones being:
+
 
 #### Spawn Menu {/* #spawn-menu */}
 
@@ -53,8 +56,15 @@ A set of weapons that provide special functionalities to interact with the world
 <ReferenceLink href="explore/sandbox-game-mode/tool-guns">Tool Guns</ReferenceLink>
 
 
+#### Inventory {/* #inventory */}
+
+Sandbox replaces your held item when you get another one from the Spawn Menu. Load `default-inventory` to carry several items, or use `Sandbox.Inventory` to plug in your own system.
+
+<ReferenceLink href="explore/sandbox-game-mode/inventory">Inventory</ReferenceLink>
+
+
 #### Other Sub Systems {/* #other-sub-systems */}
 
-We also have several other sub-systems like Tutorials and Notifications, that you can see more in the [Extra Features](extra-features.mdx) page:
+We also have several other sub-systems like Tutorials, Notifications and Spawn History, that you can see more in the [Extra Features](/explore/sandbox-game-mode/extra-features.mdx) page:
 
 <ReferenceLink href="explore/sandbox-game-mode/extra-features">Extra Features</ReferenceLink>

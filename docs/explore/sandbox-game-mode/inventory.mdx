@@ -1,0 +1,150 @@
+---
+title: Inventory
+description: How to keep weapons and tools in Sandbox, change the inventory groups and use your own inventory
+sidebar_position: 4
+tags: [tutorial-example, scripting]
+---
+
+
+How to keep weapons and tools in Sandbox, change the inventory groups and use your own inventory.
+
+By default you can only carry one item in Sandbox. If you're holding a rifle and get a Tool Gun from the [Spawn Menu](/explore/sandbox-game-mode/spawn-menu.mdx), the rifle is destroyed.
+
+With [Default Inventory](https://nanos-world.com/store/packages/default-inventory) loaded, the rifle is put away. Press `4` to select a rifle and click to equip it. Use `8` the same way to switch back to your tools.
+
+
+## Default Inventory {/* #default-inventory */}
+
+Add `default-inventory` to the `packages` list in the `[game]` section of your Server's `Config.toml`. Keep any other Packages you already have there.
+
+```toml title="Config.toml"
+[game]
+game_mode = "sandbox"
+packages = [
+    "default-inventory",
+]
+```
+
+If your own Package needs Default Inventory, add `"default-inventory"` to `packages_requirements` in its `Package.toml`.
+
+| Key | Action |
+| :--- | :--- |
+| `1` to `8` | Selects a group. Press the same key again to cycle through its items. |
+| Mouse wheel | Selects the previous or next item. |
+| Left click | Equips the selected item. |
+| `0` | Puts the held item away. |
+
+If you don't click, the selection closes after `1.5` seconds and you keep holding the same item. The keys can be changed in the game settings, and the mouse wheel is ignored while you're aiming, grabbing a Prop or holding left click.
+
+Picking up an item from the ground puts the one you're holding away too. If you get another item of the **same class** from the Spawn Menu (e.g. a second AK47), it replaces the old one.
+
+Dropping an item removes it from your inventory. When you die, the item in your hands drops and the others are destroyed.
+
+
+## Groups {/* #groups */}
+
+The default groups are melee (`1`), pistols (`2`), SMGs (`3`), rifles (`4`), shotguns (`5`), grenades (`6`), special (`7`) and tools (`8`).
+
+Default Inventory reads `tab` and `category` from the class on the **Server**. Set them in `Shared/` if you want the Spawn Menu and the inventory to use the same values. For example, a Weapon with `category = "sniper-rifles"` goes to rifles, while a Tool Gun with `tab = "tools"` goes to tools.
+
+To change the groups for all Players, call `DefaultInventory.SetLayout`. The order in the list defines the number keys (up to 8).
+
+```lua title="Server/Index.lua" showLineNumbers
+Package.Subscribe("Load", function()
+	if (not DefaultInventory) then return end
+
+	-- Groups rifles and shotguns under the same key
+	DefaultInventory.SetLayout({
+		{ label = "primary", categories = { "rifles", "sniper-rifles", "smgs", "shotguns" } },
+		{ label = "pistols", categories = { "pistols" } },
+		{ label = "tools", tab = "tools" },
+		{ label = "melee", class = Melee },
+		{ label = "grenades", class = Grenade },
+		{ label = "others", class = Weapon },
+	})
+end)
+```
+
+It checks all groups for a matching `tab` first, then `categories`, then `class`. The first match in each pass wins. If nothing matches, the item goes to the last group. Reloading `default-inventory` resets the layout.
+
+
+## Giving Items {/* #giving-items */}
+
+If you're making a Sandbox Package, use `Sandbox.Inventory.Give` on the **Server** so it works with whichever inventory the server is using. The [Spawn Menu](/explore/sandbox-game-mode/spawn-menu.mdx#server-side) already does this for you.
+
+```lua title="Server/Index.lua" showLineNumbers
+-- Gives a rifle from the default-weapons Package
+local function GiveRifle(character)
+	if (not Sandbox or not NanosWorldWeapons or not character:IsA(Character)) then return end
+
+	local rifle = NanosWorldWeapons.AK47(character:GetLocation(), Rotator())
+	rifle:SetDimension(character:GetDimension())
+	Sandbox.Inventory.Give(character, rifle)
+end
+
+-- Gives it when the Player types /rifle in the chat
+Chat.Subscribe("PlayerSubmit", function(message, player)
+	if (message ~= "/rifle") then return end
+
+	local character = player:GetControlledCharacter()
+	if (character) then GiveRifle(character) end
+
+	-- Don't show the command in the chat
+	return false
+end)
+```
+
+Your inventory can destroy the Entity inside `Give`. Check that it is still valid before using it again.
+
+If you need to give an item without equipping it, use `DefaultInventory.Give(character, item)` directly. Pass `{ equip = true }` as the third argument to equip it right away. The duplicate check runs through `Sandbox.Inventory.Give`, so calling `DefaultInventory.Give` directly skips it.
+
+| Default Inventory on the Server | What it does |
+| :--- | :--- |
+| `DefaultInventory.GetItems(character)` | Returns a copy of the list in pickup order. |
+| `DefaultInventory.HasItem(character, item)` | Checks if the Character has the item, even if it's put away. |
+| `DefaultInventory.Equip(character, item)` | Equips an item from the inventory. |
+| `DefaultInventory.Holster(character)` | Puts the held item away. |
+| `DefaultInventory.Remove(character, item)` | Removes the item and drops it on the ground. |
+| `DefaultInventory.Transfer(character, new_character)` | Moves the items and keeps the held one equipped. If the new Character can't carry them, they drop. |
+
+On the **Client**, `DefaultInventory.GetGroups()` returns a list of groups with `label` and `items`. Use `DefaultInventory.SelectGroup(index)` or `DefaultInventory.SelectNext(1)` (`-1` for previous) to change the selection, and `DefaultInventory.Holster()` to put the held item away.
+
+
+## Using Your Own Inventory {/* #using-your-own-inventory */}
+
+Sandbox calls three functions on `Sandbox.Inventory` on the **Server**. You can replace the table without changing Sandbox.
+
+| Function | When Sandbox calls it |
+| :--- | :--- |
+| `Give(character, item)` | The Spawn Menu created a Weapon, Melee or Grenade. You decide what to equip, store or replace. |
+| `HasItem(character, item)` | [Undo](/explore/sandbox-game-mode/extra-features.mdx#spawnhistory) is checking a history entry. Return `true` to skip it. The entry can be any Entity, even a Prop. |
+| `Transfer(character, new_character)` | The Player changed Character. Move the items before Sandbox destroys the old Character. |
+
+For example, if your Package already defines a `MyInventory` table with these functions, install it on load and restore the previous one on unload. Use only one inventory replacement at a time.
+
+```lua title="Server/Index.lua" showLineNumbers
+local original_inventory
+
+local function OverrideSandboxInventory()
+	if (not Sandbox or Sandbox.Inventory == MyInventory) then return end
+
+	original_inventory = Sandbox.Inventory
+	Sandbox.Inventory = MyInventory
+end
+
+Package.Subscribe("Load", OverrideSandboxInventory)
+
+-- Reloading Sandbox creates a new inventory table
+Server.Subscribe("PackageLoad", function(package_name)
+	if (package_name == "sandbox") then OverrideSandboxInventory() end
+end)
+
+Package.Subscribe("Unload", function()
+	-- Only restore it if we're still the ones handling the inventory
+	if (Sandbox and Sandbox.Inventory == MyInventory) then
+		Sandbox.Inventory = original_inventory
+	end
+end)
+```
+
+Picking up items from the ground, dropping them and handling death are up to your Package. `Sandbox.Inventory.Give` only handles items explicitly given through it.

@@ -5,6 +5,7 @@ tags: [tutorial-example, scripting, assets]
 sidebar_position: 2
 ---
 
+
 How to create new Tool Guns for the Sandbox game-mode
 
 
@@ -16,12 +17,24 @@ This **Tool Gun** approach is a convention of the Sandbox game-mode and is not a
 
 :::
 
-The sandbox game-mode defines a `ToolGun` class (see on GitHub: [Server](https://github.com/nanos-world/nanos-world-sandbox/blob/master/Server/Tools/BaseToolGun.lua) & [Client](https://github.com/nanos-world/nanos-world-sandbox/blob/master/Client/Tools/BaseToolGun.lua)) which helps on creating new tools based on a base Tool Gun.
+The sandbox game-mode defines a `ToolGun` class (see on GitHub: [Server](https://github.com/nanos-world/nanos-world-sandbox/blob/master/Server/Tools/BaseToolGun.lua) & [Client](https://github.com/nanos-world/nanos-world-sandbox/blob/master/Client/Tools/BaseToolGun.lua)) which helps on creating new tools based on a base Tool Gun. Your script Package needs to run with `sandbox` as the game-mode, as game-modes load before the other Packages.
 
 
 ## Creating a custom Tool Gun {/* #creating-a-custom-tool-gun */}
 
-To create your own Tool based on Sandbox's `ToolGun`, you need to create a new Class inheriting from it passing some custom parameters to the Class. The Sandbox defines `ToolGun` separately on each side, so you must inherit it on **both** `Client/` and `Server/` (the custom values below are only needed on the Client side):
+To create your own Tool based on Sandbox's `ToolGun`, you need to create a new Class inheriting from it passing some custom parameters to the Class. The Sandbox defines `ToolGun` separately on each side, so you must inherit it on **both** `Client/` and `Server/` (the custom values below are only needed on the Client side).
+
+On the **Server**, pass a color to the base constructor for the Tool Gun's screen and material.
+
+```lua title="Server/Index.lua" showLineNumbers
+MyToolGun = ToolGun.Inherit("MyToolGun")
+
+function MyToolGun:Constructor(location, rotation)
+	ToolGun.Constructor(self, location, rotation, Color.VIOLET)
+end
+```
+
+On the **Client**, give it a name and image for the [Spawn Menu](/explore/sandbox-game-mode/spawn-menu.mdx). The inherited `tab = "tools"` also puts it in group `8` of the default [inventory layout](/explore/sandbox-game-mode/inventory.mdx#groups). The `description` and `tutorials` are shown on screen while the tool is held, see [Tutorials](/explore/sandbox-game-mode/extra-features.mdx#tutorials).
 
 ```lua title="Client/Index.lua" showLineNumbers
 MyToolGun = ToolGun.Inherit("MyToolGun", {
@@ -31,22 +44,20 @@ MyToolGun = ToolGun.Inherit("MyToolGun", {
 	category = "tool-guns",
 
 	-- Tool Gun Description which will be displayed on Top Left
-	description = "Do magic things!",
+	description = "Preview a toaster where you aim.",
 
 	-- Tool Gun Tutorials which will display on Top Left
 	tutorials = {
-		{ key = "LeftClick", text = "spawn my entity" },
-		{ key = "Undo", text = "undo spawn" },
-		{ key = "ContextMenu", text = "spawn settings" },
+		{ key = "LeftClick", text = "make a toast" },
+		{ key = "ContextMenu", text = "tool settings" },
 	},
 
-	-- Tool Gun Tips that will appear as notifications at each 1 minute
+	-- Shows a tip after picking up the tool
 	tips = {
-		"you can use this tool gun to do awesome stuff!",
-		"be aware to do not have overdose of fun!"
+		"aim down sights at a surface to preview the toaster"
 	},
 
-	-- Tool Gun Trace Debug Settings, which will display on World when aiming with this Tool Gun
+	-- Shows a preview while aiming down sights
 	debug_trace = {
 		-- Defines which Collision Channel to trace when firing with this Tool Gun
 		collision_channel = CollisionChannel.WorldStatic | CollisionChannel.WorldDynamic | CollisionChannel.PhysicsBody | CollisionChannel.Vehicle,
@@ -69,19 +80,17 @@ MyToolGun = ToolGun.Inherit("MyToolGun", {
 
 :::tip
 
-The values `name`, `image` and `category` are used by **Spawn Menu** to display it properly on it. The `category` must be one of the categories of the `tools` tab: `tool-guns`, `spawners` or `constrainers`.
+The values `name`, `image` and `category` are used by **Spawn Menu** to display it properly on it. The `category` can be one of the built-in categories of the `tools` tab: `tool-guns`, `spawners` or `constrainers`.
 
-The other values `description`, `tutorials`, `tips` and `debug_trace` are used by the **ToolGun** to add custom tutorials or behaviors when using it. Those parameters are optional.
-
-Those values are only used on **Client Side**, so on the server you can just call `MyToolGun = ToolGun.Inherit("MyToolGun")`.
+The other values `description`, `tutorials`, `tips` and `debug_trace` are used by the **ToolGun** to add custom tutorials or behaviors when using it. Those parameters are optional for the base `ToolGun`.
 
 :::
 
+The preview only shows while you aim down sights (right click), and doesn't do anything by itself. To do something when firing, override a [Client method](#overriding-toolgun-client-methods) or use a [targeting class](#tool-gun-single--double-target).
 
-You can also add custom entries to the **Context Menu** for your Tool Gun by defining a `picked_context_menu_items` table on your Tool Gun class like that, the configs will appear when you pick up the tool gun and open the Context Menu:
+You can also add custom entries to the [Context Menu](/explore/sandbox-game-mode/context-menu.mdx#when-picking-up-an-entity) for your Tool Gun by defining a `picked_context_menu_items` table on your Tool Gun class like that, the configs will appear when you pick up the tool gun and open the Context Menu:
 
 ![](/img/docs/tutorials/sandbox/tool-gun-context-menu.webp)
-
 
 ```lua title="Client/Index.lua" showLineNumbers
 -- Defines the initial value for your custom Tool Gun value
@@ -98,12 +107,24 @@ end
 -- Tool Gun Context Menu Entries which will display on Context Menu
 MyToolGun.picked_context_menu_items = {
 	{
+		id = "my_tool_gun_crosshair",
+		type = "checkbox",
+		label = "show crosshair",
+		callback = function(value)
+			MyToolGun.debug_trace.show_crosshair = value
+		end,
+		value = function()
+			return MyToolGun.debug_trace.show_crosshair
+		end
+	},
+	{
 		id = "my_tool_gun_custom_value",
 		type = "range",
 		label = "custom value",
 		min = 0,
 		max = 1000,
 		callback = MyToolGun.SetMyCustomValue,
+
 		-- Use a function, so the Context Menu always reads the current value
 		value = function()
 			return MyToolGun.my_custom_value
@@ -114,7 +135,7 @@ MyToolGun.picked_context_menu_items = {
 
 :::tip
 
-You can see how to configure the context menu items in the [Context Menu Docs Page](context-menu).
+You can see how to configure the context menu items in the [Context Menu Docs Page](/explore/sandbox-game-mode/context-menu.mdx).
 
 :::
 
@@ -126,12 +147,9 @@ The ToolGun has some methods on **Client Side** which you can override to implem
 You can just override them in your custom Tool Gun class to implement them:
 
 ```lua title="Client/Index.lua" showLineNumbers
--- Called when you Fire with it
+-- Called on the local Player each time they fire the tool
 function MyToolGun:OnLocalPlayerFire(character)
-	-- Do something
-
-	-- Something useful to do here is tracing for where the Player fire
-	-- and send that coordinate to server to spawn something at that location
+	Console.Log("Toast!")
 end
 
 -- Called when you Pick Up it
@@ -150,10 +168,14 @@ function MyToolGun:OnLocalPlayerDrop(character)
 end
 ```
 
+If you override `OnLocalPlayerDrop` on a `ToolGunDoubleTarget` class, call `ToolGunDoubleTarget.OnLocalPlayerDrop(self, character)` inside it, otherwise the first target stays selected.
+
 
 ## Tool Gun Single & Double Target {/* #tool-gun-single--double-target */}
 
 We have implemented two child classes of `ToolGun` called [`ToolGunSingleTarget`](#toolgunsingletarget) and [`ToolGunDoubleTarget`](#toolgundoubletarget) which have some extra functionalities to make it even easier to create Tool Guns that require one or two targets when firing.
+
+Both targeting classes implement `OnLocalPlayerFire` for you. Set `debug_trace.collision_channel` on the Client and override `OnLocalPlayerTarget` instead. The following examples are alternatives to `MyToolGun`.
 
 
 ### ToolGunSingleTarget {/* #toolgunsingletarget */}
@@ -162,35 +184,53 @@ This class is useful when you want to create a Tool Gun that requires only one t
 
 It makes really easy to implement it as you can just override the `OnLocalPlayerTarget` method which will be called with the trace result when firing with the Tool Gun, so you can just send that coordinate to the server to spawn something at that location.
 
-```lua title="Client/Index.lua" showLineNumbers
-MyToolGun = ToolGunSingleTarget.Inherit("MyToolGun")
+Let's spawn a toaster where the trace hits. The callback receives the world location, relative location, relative rotation, surface normal and hit Entity. The relative values are only available when the trace hits an Entity.
 
--- Overrides ToolGunSingleTarget method
-function MyToolGun:OnLocalPlayerTarget(location, relative_location, relative_rotation, normal, entity)
-	-- Calls remote to spawn something at that location
-	self:CallRemoteEvent("SpawnSomething", Reliability.Reliable, location, relative_location, relative_rotation, normal, entity)
+```lua title="Client/Index.lua" showLineNumbers
+ToasterGun = ToolGunSingleTarget.Inherit("ToasterGun", {
+	name = "Toaster Gun",
+	category = "spawners",
+	image = "package://my-package/Client/toaster.webp",
+	debug_trace = {
+		collision_channel = CollisionChannel.WorldStatic | CollisionChannel.PhysicsBody,
+		show_crosshair = true
+	}
+})
+
+function ToasterGun:OnLocalPlayerTarget(location, relative_location, relative_rotation, normal, entity)
+	-- Moves the toaster away from the surface
+	local position = location + normal * 20
+	self:CallRemoteEvent("SpawnToaster", Reliability.Reliable, position.X, position.Y, position.Z)
 end
 ```
 
-And on the server side, receive it and do the action (always validating what the client sent):
+On the Server, check who is holding the tool and how far away they're trying to spawn the Prop. Here we'll limit it to 50 meters (`5000` units).
 
 ```lua title="Server/Index.lua" showLineNumbers
-MyToolGun = ToolGunSingleTarget.Inherit("MyToolGun")
+ToasterGun = ToolGunSingleTarget.Inherit("ToasterGun")
 
--- Server-side remote events receive the Player as the first parameter after self
-function MyToolGun:OnSpawnSomething(player, location, relative_location, relative_rotation, normal, entity)
-	-- Don't trust the client: check the player is holding this tool and is close to the location
+function ToasterGun:Constructor(location, rotation)
+	ToolGunSingleTarget.Constructor(self, location, rotation, Color.VIOLET)
+end
+
+function ToasterGun:OnSpawnToaster(player, x, y, z)
 	local character = player:GetControlledCharacter()
-	if (not character or character:GetPicked() ~= self) then return end
-	if (character:GetLocation():Distance(location) > 5000) then return end
+	if (not character or not character:IsA(Character) or character:GetPicked() ~= self) then return end
+	if (type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number") then return end
+
+	local location = Vector(x, y, z)
+	local distance = character:GetLocation():Distance(location)
+	if (not (distance <= 5000)) then return end
+	if (not Sandbox.ValidateSpawnLimits(player, "props")) then return end
 
 	local prop = Prop(location, Rotator(), "nanos-world::SM_Toaster")
+	prop:SetDimension(player:GetDimension())
 
-	-- Allows the player to undo it
+	-- Allows the Player to undo this spawn with Z
 	Sandbox.SpawnHistory.AddItemToHistory(player, prop)
 end
 
-MyToolGun.SubscribeRemote("SpawnSomething", MyToolGun.OnSpawnSomething)
+ToasterGun.SubscribeRemote("SpawnToaster", ToasterGun.OnSpawnToaster)
 ```
 
 
@@ -200,17 +240,29 @@ This class is useful when you want to create a Tool Gun that requires two target
 
 You can override the `OnLocalPlayerTarget` method that will be called only when having both targets set, so you can just send both coordinates to the server to do something with them.
 
-```lua title="Client/Index.lua" showLineNumbers
-MyToolGun = ToolGunDoubleTarget.Inherit("MyToolGun")
+Inherit from it on both sides and call `ToolGunDoubleTarget.Constructor(self, location, rotation, Color.VIOLET)` on the Server.
 
--- Overrides ToolGunDoubleTarget method
-function MyToolGun:OnLocalPlayerTarget(targeting_first_to, targeting_first_relative_location, targeting_first_relative_rotation, targeting_second_to, targeting_second_relative_location, targeting_second_relative_rotation)
-	-- Calls remote to weld the two entities together
-	self:CallRemoteEvent("Weld", Reliability.Reliable, targeting_first_to, targeting_second_to, targeting_second_relative_location)
+The first hit must be an Actor. Hitting it again cancels the selection. The second hit can be an Entity, with its location relative to it, or the world, in which case the second Entity is `nil` and its location is in world space. This example only accepts two Entities.
+
+```lua title="Client/Index.lua" showLineNumbers
+MyWelder = ToolGunDoubleTarget.Inherit("MyWelder", {
+	name = "My Welder",
+	image = "package://my-package/Client/welder.webp",
+	category = "constrainers",
+	debug_trace = {
+		collision_channel = CollisionChannel.PhysicsBody,
+		show_crosshair = true
+	}
+})
+
+function MyWelder:OnLocalPlayerTarget(first, first_location, first_rotation, second, second_location, second_rotation)
+	if (not second) then return end
+
+	self:CallRemoteEvent("Weld", Reliability.Reliable, first, second, second_location)
 end
 ```
 
-The server side works the same way as the `ToolGunSingleTarget` example above: inherit `ToolGunDoubleTarget` on the server and subscribe to the `"Weld"` remote event with `MyToolGun.SubscribeRemote`.
+Handle `Weld` on the Server like `SpawnToaster` above. Check both targets and whether the Player is allowed to modify them before attaching them.
 
 
 ## Examples {/* #examples */}

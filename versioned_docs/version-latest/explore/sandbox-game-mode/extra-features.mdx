@@ -1,8 +1,10 @@
 ---
 title: Extra Features
 description: Some extra features and concepts of the Sandbox Game Mode
+sidebar_position: 5
 tags: [tutorial-example, scripting, assets]
 ---
+
 
 Some extra features and concepts of the Sandbox Game Mode
 
@@ -11,7 +13,7 @@ The Sandbox Game Mode also provides several other sub-systems that can be used a
 
 ## Sandbox WebUI {/* #sandbox-webui */}
 
-You can directly access the Sandbox WebUI through `Sandbox.HUD` variable.
+You can directly access the Sandbox <Classes.WebUI /> on the Client through `Sandbox.HUD` variable.
 
 
 ## Tutorials {/* #tutorials */}
@@ -22,17 +24,18 @@ The Tutorials UI can display a title, a short description and also keys. It is u
 
 You can also use it on your own packages to provide instructions to the players:
 
+Use `key` for a single binding or `keys` for a combination. Sandbox displays `Undo` last.
+
 ```lua title="Client/Index.lua"
 -- Shows the Tutorials UI with a title, a description and a list of keys
 -- Each key can be a Key Binding name (e.g. "Fire") or a raw key name (e.g. "E")
 Sandbox.Tutorials.Show("My Tool", "Helps you build awesome things", {
 	{ key = "Fire", text = "Spawn a block" },
-	{ key = "E", text = "Rotate the block" },
+	{ keys = { "LeftShift", "E" }, text = "Rotate the block" },
 })
-
--- Hides the Tutorials UI
-Sandbox.Tutorials.Hide()
 ```
+
+When the Player finishes using your tool, hide the instructions with `Sandbox.Tutorials.Hide()`.
 
 
 ## SpawnHistory {/* #spawnhistory */}
@@ -41,27 +44,21 @@ Sandbox.Tutorials.Hide()
 
 This is a Server side system that keeps track of all the spawned items by each player. It also works by appending information to spawned items, so you can check who (and when) spawned a specific item.
 
-You can call those functions server-side to add an item to a Player's history, so they can undo it by pressing `X`.
+Press `Z` to undo the last spawn. Sandbox skips items still in your [inventory](/explore/sandbox-game-mode/inventory.mdx) and keeps them in the history. For example, spawn a chair and then a rifle. Pressing `Z` while holding the rifle removes the chair. Drop the rifle and you can undo it too.
 
-```lua title="Server/Index.lua"
--- Adds an item to the history of a player
+The Spawn Menu already records what it spawns. For an Entity you create yourself (e.g. from a Tool Gun), register it on the Server.
+
+```lua title="Server/Index.lua" showLineNumbers
+-- Makes a custom spawn undoable
 Sandbox.SpawnHistory.AddItemToHistory(player, my_prop)
-
--- Destroys the item at the given position in the history of a player (the last one if index is nil)
--- Returns true if an item was destroyed, otherwise returns false
-local destroyed = Sandbox.SpawnHistory.DeleteItemFromHistory(player, nil)
-
--- Updates an item ownership data
---  I.e. in cases an item gets modified and we need to update the new owner
-Sandbox.SpawnHistory.UpdateItemOwnership(other_player, my_prop)
 ```
 
 :::tip
 
 By calling `Sandbox.SpawnHistory.AddItemToHistory()`, a value `"SpawnedBy"` will be set on the entity, it will be synced with all clients, and contain the following data:
 
-```lua
-{
+```lua title="Server/Index.lua"
+local spawned_by = {
 	player_name = "...", -- Player name
 	player_steam_id = "...", -- Player Steam ID
 	time = 123, -- Time that it was spawned (Server.GetTime())
@@ -70,10 +67,36 @@ By calling `Sandbox.SpawnHistory.AddItemToHistory()`, a value `"SpawnedBy"` will
 
 :::
 
+To update the ownership data after another Player modifies the item, use `Sandbox.SpawnHistory.UpdateItemOwnership(other_player, my_prop)`. It doesn't move the entry to the other Player's history.
+
+To undo an action that didn't spawn an Entity, pass a function. Return `false` if the action no longer applies so Sandbox tries the previous entry.
+
+```lua title="Server/Index.lua" showLineNumbers
+-- Saves the scale before resizing the Prop
+local old_scale = my_prop:GetScale()
+my_prop:SetScale(Vector(2, 2, 2))
+
+Sandbox.SpawnHistory.AddItemToHistory(player, function()
+	if (not my_prop:IsValid()) then return false end
+
+	my_prop:SetScale(old_scale)
+	return true, my_prop:GetLocation(), "Prop resize"
+end)
+```
+
+The last returned value is shown in the "undo spawned ..." notification, and defaults to "item".
+
+`Sandbox.SpawnHistory.DeleteItemFromHistory(player, index)` starts at the given index, or the latest entry if omitted. It returns `true` when an undo succeeds.
+
+
+## Spawn Limits {/* #spawn-limits */}
+
+The Spawn Menu checks limits before spawning. If your tool spawns an Entity directly, call `Sandbox.ValidateSpawnLimits(player, id)` on the Server first. It returns `false` and warns the Player when the limit is reached, or when the server requires a Character to spawn and the Player has none. Use `Sandbox.IsUnderSpawnLimit(id)` for a check without a notification. Use `"props"` for the Prop limit or a configured Entity ID such as `"Balloon"`. An unknown ID has no limit.
+
 
 ## Notifications {/* #notifications */}
 
-Although we already have a notifications system built-in in game (<MethodReference type="StaticClass" class_name="Client" method_name="ShowNotification" show_class_name />), the Sandbox provides a more advanced one that allows you to display "tutorials-like" notifications that are only displayed once:
+Although we already have a notifications system built-in in game (<MethodReference type="StaticClass" class_name="Client" method_name="ShowNotification" show_class_name />), the Sandbox provides a more advanced one that allows you to display "tutorials-like" notifications that are only displayed once per ID:
 
 ```lua title="Client/Index.lua"
 -- Adds a Notification on the Screen. Parameters:
@@ -95,9 +118,15 @@ We created a system to help persisting Tool Gun (or any other custom) configs wh
 -- Saves a config for a class
 Sandbox.PersistentConfigSystem.SaveConfig("MyToolGun", "power", 50)
 
--- Gets a config of a class
-local power = Sandbox.PersistentConfigSystem.GetConfig("MyToolGun", "power")
+-- Gets a config of a class, or the default value (100) if it was never saved
+local power = Sandbox.PersistentConfigSystem.GetConfig("MyToolGun", "power", 100)
 ```
+
+:::tip
+
+Pass the default value as the last parameter instead of using `or`, otherwise a config saved as `false` is replaced by the default.
+
+:::
 
 
 ## EntityInput {/* #entityinput */}
@@ -112,14 +141,13 @@ Input.Register("MyEntityActivate", "E")
 
 -- Adds an input binding to an entity, using the Key Binding name (callbacks receive the entity)
 Sandbox.EntityInputSystem.AddEntityBinding(my_entity, "activate", "MyEntityActivate", function(entity) end, function(entity) end)
-
--- Removes an input binding from an entity
-Sandbox.EntityInputSystem.RemoveEntityBinding(my_entity, "activate")
 ```
 
-Internally it works automatically by just defining `input_bindings` to any entity class you want, this will expose to Context Menu when selecting the entity, the input bindings to be set. For example, in the Sandbox's `Thruster` entity (a Prop inherited class):
+Call `Sandbox.EntityInputSystem.RemoveEntityBinding(my_entity, "activate")` when you no longer need that binding.
 
-```lua title="Client/MyEntity.lua"
+Internally it works automatically by just defining `input_bindings` to any entity class you want, this lets the Player choose the Key Binding for each action in the [Context Menu](/explore/sandbox-game-mode/context-menu.mdx#when-selecting-an-entity). For example, in the Sandbox's `Thruster` entity (a Prop inherited class): The Server handles `SetActive` and synchronizes `Active`.
+
+```lua title="Client/Entities/Thruster.lua"
 -- Input Bindings for this Entity
 Thruster.input_bindings = {
 	{

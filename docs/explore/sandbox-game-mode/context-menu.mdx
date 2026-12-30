@@ -5,6 +5,7 @@ tags: [tutorial-example, scripting, assets]
 sidebar_position: 3
 ---
 
+
 How to extend and use Sandbox Context Menu.
 
 
@@ -13,6 +14,8 @@ How to extend and use Sandbox Context Menu.
 The Context Menu is a menu inside the Sandbox game-mode that provides run-time settings like tweaking the Sun Light or Respawning. It is accessed by the default key `C` and is toggled ON/OFF by pressing.
 
 It is possible to add/remove settings from the Context Menu directly through Lua!
+
+Left click an Entity in the world to select it, or right click to clear the selection. Changing your Character from this menu also tells the [inventory](/explore/sandbox-game-mode/inventory.mdx#using-your-own-inventory) to transfer your items.
 
 :::tip
 
@@ -36,24 +39,38 @@ function Sandbox.ContextMenu.AddItems(id, title, items, color)
 Example:
 
 ```lua title="Client/Index.lua" showLineNumbers
-Sandbox.ContextMenu.AddItems("my-package-settings", "my settings", {
-	{
-		id = "my_checkbox",
-		type = "checkbox",
-		label = "enable fun",
-		value = true,
-		callback = function(value)
-			Console.Log("Fun is now " .. tostring(value))
-		end
-	},
-})
+Package.Subscribe("Load", function()
+	if (not Sandbox) then return end
+
+	Sandbox.ContextMenu.AddItems("my-package-settings", "my settings", {
+		{
+			id = "my_checkbox",
+			type = "checkbox",
+			label = "enable fun",
+			value = true,
+			callback = function(value)
+				Console.Log("Fun is now " .. tostring(value))
+			end
+		},
+		{
+			id = "my_package_label",
+			type = "text",
+			label = "label",
+			value = "hello",
+			callback = function(value)
+				Console.Log("New label: " .. value)
+			end
+		}
+	})
+end)
 ```
 
-The `items` parameter is a list of tables with the format for each `type`:
+The `items` parameter is a list of tables with the format for each `type`. Each entry needs a `callback`.
+
 
 ### `checkbox` {/* #checkbox */}
 
-```lua
+```lua title="Client/Index.lua"
 {
 	id = "id-of-item",
 	type = "checkbox",
@@ -67,7 +84,7 @@ The `items` parameter is a list of tables with the format for each `type`:
 
 ### `range` {/* #range */}
 
-```lua
+```lua title="Client/Index.lua"
 {
 	id = "id-of-item",
 	type = "range",
@@ -85,7 +102,7 @@ The `items` parameter is a list of tables with the format for each `type`:
 
 ### `button` {/* #button */}
 
-```lua
+```lua title="Client/Index.lua"
 {
 	id = "id-of-item",
 	type = "button",
@@ -99,7 +116,7 @@ The `items` parameter is a list of tables with the format for each `type`:
 
 ### `select_image` {/* #select-image */}
 
-```lua
+```lua title="Client/Index.lua"
 {
 	id = "id-of-item",
 	type = "select_image",
@@ -120,7 +137,7 @@ The `items` parameter is a list of tables with the format for each `type`:
 
 ### `select` {/* #select */}
 
-```lua
+```lua title="Client/Index.lua"
 {
 	id = "id-of-item",
 	type = "select",
@@ -139,7 +156,7 @@ The `items` parameter is a list of tables with the format for each `type`:
 
 ### `text` {/* #text */}
 
-```lua
+```lua title="Client/Index.lua"
 {
 	id = "id-of-item",
 	type = "text",
@@ -155,13 +172,13 @@ The `items` parameter is a list of tables with the format for each `type`:
 
 ### `color` {/* #color */}
 
-```lua
+```lua title="Client/Index.lua"
 {
 	id = "id-of-item",
 	type = "color",
 	label = "select the color",
 	value = function()
-		return my_current_color:ToHex(false)
+		return Color.GREEN:ToHex(false)
 	end,
 	callback = function(value)
 		Console.Log("Color changed to: " .. value)
@@ -173,11 +190,7 @@ The `items` parameter is a list of tables with the format for each `type`:
 
 The `value` and `options` properties can be either a direct value, or a function to be dynamically fetched when the entry is added to the Context Menu!
 
-:::
-
-:::tip
-
-The `id` property is optional, and can be useful when you want to [update](#updating-entries) the value of an existing item programmatically.
+The `id` property is optional (Sandbox generates one if omitted), and can be useful when you want to [update](#updating-entries) the value of an existing item programmatically.
 
 :::
 
@@ -190,6 +203,8 @@ The `id` property is optional, and can be useful when you want to [update](#upda
 function Sandbox.ContextMenu.RemoveItems(id)
 ```
 
+`Sandbox.ContextMenu.RemoveItems("my-package-settings")` removes the whole category. Use the **category ID** here.
+
 
 ## Updating Entries {/* #updating-entries */}
 
@@ -200,16 +215,39 @@ function Sandbox.ContextMenu.RemoveItems(id)
 function Sandbox.ContextMenu.SetItemValue(item_id, value)
 ```
 
+Use the **item ID** to update a text field, slider or select box. To refresh a value each time the menu opens, register an update function after adding the category.
+
+```lua title="Client/Index.lua" showLineNumbers
+Package.Subscribe("Load", function()
+	if (not Sandbox) then return end
+
+	-- Shows the local Player's name when the menu opens
+	Sandbox.ContextMenu.AddUpdateFunction("my-package-settings", function()
+		Sandbox.ContextMenu.SetItemValue("my_package_label", Client.GetLocalPlayer():GetName())
+	end)
+end)
+
+Package.Subscribe("Unload", function()
+	if (not Sandbox) then return end
+
+	Sandbox.ContextMenu.RemoveUpdateFunction("my-package-settings")
+	Sandbox.ContextMenu.RemoveItems("my-package-settings")
+end)
+```
+
+`SetItemValue` doesn't change the checked state of a checkbox or the preview of a `select_image` entry. Remove and add the category again to refresh those.
+
 
 ## Adding Entries to an Entity/Tool Gun {/* #adding-entries-to-an-entitytool-gun */}
 
 Custom Entities and <Classes.Pickable /> (e.g. <Classes.Weapon />) have the ability to have custom Context Menu entries shown automatically when they are selected or picked up.
 
+
 ### When selecting an Entity {/* #when-selecting-an-entity */}
 
 ![](/img/docs/tutorials/sandbox/context-menu-select.webp)
 
-To add entries when an entity is selected, you need to define the `selected_context_menu_items` property on the Class of the Entity, with the same format as the `items` parameter of the `AddItems` function.
+To add entries when an entity is selected, you need to define the `selected_context_menu_items` property on the Class of the Entity, with the same format as the `items` parameter of the `AddItems` function. These entries don't show up for a Character possessed by a Player.
 
 You can use the current selected entity set in `Sandbox.ContextMenu.selected_entity` to dynamically get/set values related to the selected entity in the Context Menu entries, for example:
 
@@ -224,19 +262,28 @@ MyEntityClass.selected_context_menu_items = {
 			Sandbox.ContextMenu.selected_entity:CallRemoteEvent("SetMyValue", Reliability.Reliable, value)
 		end,
 		value = function()
-			return Sandbox.ContextMenu.selected_entity:GetValue("MyValue")
+			return Sandbox.ContextMenu.selected_entity:GetValue("MyValue") or ""
 		end,
 	}
 }
 ```
 
+```lua title="Server/CustomEntity.lua"
+-- Saves the value and synchronizes it with all clients
+MyEntityClass.SubscribeRemote("SetMyValue", function(self, player, value)
+	self:SetValue("MyValue", value, true)
+end)
+```
+
+
 ### When picking up an Entity {/* #when-picking-up-an-entity */}
 
 ![](/img/docs/tutorials/sandbox/context-menu-picking.webp)
 
-You can also define custom entries for <Classes.Pickable /> classes, that will automatically show when picking up them. To do that, you need to define the `picked_context_menu_items` property on the Class of the Pickable:
+You can also define custom entries for <Classes.Pickable /> classes, that will automatically show when picking up them. To do that, you need to define the `picked_context_menu_items` property on the Class of the Pickable. The slider below changes a Client setting shared by all instances of that class.
 
 ```lua title="Client/CustomPickable.lua"
+MyGun.my_value = 50
 MyGun.picked_context_menu_items = {
 	{
 		id = "my_gun_value",
