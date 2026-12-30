@@ -254,29 +254,35 @@ nanos world counts on (for now) 3 built-in maps: `default-blank-map`, `default-e
 
 ### Built-in Commands {/* #built-in-commands */}
 
+Replace values like `<steam_id>` with your own. Anything inside `[]` is optional, and `(0|1)` means you pick either `0` or `1`.
+
+`<package_name>...` takes one or more names separated by spaces (e.g. `package reload sandbox weapons`).
+
 | Command | Parameters | Description |
 | :--- | :--- | :--- |
 | **`chat`** | `<message>` | Sends a chat message |
 | **`clear`** |  | Clears the console |
-| **`kick`** | `<steam_id> <reason>` | Kicks a player by their Steam ID |
-| **`ban`** | `<steam_id> <reason>` | Bans a player by their Steam ID, connected or not |
+| **`kick`** | `<steam_id> [<reason>]` | Kicks a player by their Steam ID |
+| **`ban`** | `<steam_id> [<reason>]` | Bans a player by their Steam ID, connected or not |
 | **`unban`** | `<steam_id>` | Removes a player's ban |
-| **`map`** | `<map_package>` | Changes the map to another map Package, reloading all Packages and reconnecting the Players |
-| **`restart`** | `--reload_config` `--map <map>` `--game_mode <game_mode>` `--packages <a,b>` `--assets <a,b>` | Restarts the server, reloading all Packages and reconnecting the Players. All parameters are optional: `--reload_config` reads the `[game]` (except `loading_screen`) and `[custom_settings]` sections of `Config.toml` again, the others change what the server runs without saving it to the file |
+| **`map`** | `<map>` | Changes the map to another map Package, reloading all Packages and reconnecting the Players |
+| **`restart`** | `[--reload_config] [--map <map>] [--game_mode <game_mode>] [--packages <package_list>] [--assets <asset_pack_list>] [--custom_settings <settings>]` | Restarts the server, reloading all Packages and reconnecting the Players. Use commas without spaces between names in `--packages` and `--assets` (e.g. `restart --packages sandbox,weapons`). `--reload_config` reads the `[game]` (except `loading_screen`) and `[custom_settings]` sections of `Config.toml` again, the others change what the server runs without saving it to the file. `--custom_settings` replaces all the current ones (the ones left out use the default of the game-mode) and doesn't need quotes around the list (e.g. `restart --custom_settings max_props = 1000, title = "my server"`) |
 | **`stop`** |  | Stops the server |
 | **`players`** |  | Lists all Players connected, with their Steam IDs |
-| **`password`** | `<new_password>` | Changes the server password |
-| **`profiling`** | `<0-1>` | Enables/Disables Performance Profiling Logs for debugging |
-| **`log_level`** | `<1-3>` | Changes the log level |
-| **`max_send_rate`** | `<128-16384>` | Changes the max send rate per client |
-| **`max_file_transfer_rate`** | `<128-max_send_rate>` | Changes the max file transfer rate per client |
-| **`distance_optimization`** | `<0-9>` | Sets the distance optimization level |
-| **`package run`** | `<package_name> <lua_code>` | Runs a code in a Package |
+| **`password`** | `[<new_password>]` | Sets the server password. Running `password` alone removes it |
+| **`profiling`** | `(0\|1)` | Enables/Disables Performance Profiling Logs for debugging |
+| **`log_level`** | `(1\|2\|3)` | Changes the log level: `1` (normal), `2` (debug) or `3` (verbose) |
+| **`max_send_rate`** | `<rate>` | Changes the max send rate per client (`128` to `16384` KB/s) |
+| **`max_file_transfer_rate`** | `<rate>` | Changes the max file transfer rate per client (`128` to `max_send_rate` KB/s) |
+| **`max_tick_rate`** | `<rate>` | Sets the maximum tick rate (`15` to `120`) |
+| **`max_sync_rate`** | `<rate>` | Sets the maximum sync rate (`1` to `30`) |
+| **`distance_optimization`** | `<level>` | Sets the distance optimization level (`0` to `9`) |
+| **`package run`** | `<package_name> <code>` | Runs Lua code in a Package |
 | **`package reload all`** |  | Reloads all Packages and restarts the Lua Virtual Machine |
-| **`package reload`** | `<package_names...>`  | Reloads Packages |
-| **`package unload`** | `<package_names...>`  | Unloads Packages |
-| **`package load`** | `<package_names...>` |  Loads Packages |
-| **`package hotreload`** | `<package_names...>`  | Reloads all files but keeps the memory as is |
+| **`package reload`** | `<package_name>...` | Reloads Packages |
+| **`package unload`** | `<package_name>...` | Unloads Packages |
+| **`package load`** | `<package_name>...` | Loads Packages |
+| **`package hotreload`** | `<package_name>...` | Reloads all files but keeps the memory as is |
 
 
 ### Custom Commands {/* #custom-commands */}

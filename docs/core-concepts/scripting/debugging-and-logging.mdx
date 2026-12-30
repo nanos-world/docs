@@ -110,11 +110,11 @@ You don't need to restart the server to test your changes. In the server console
 
 #### `package hotreload my-package`
 
-> Reloads all files but keeps the Lua memory (global variables) as is |
+> Reloads all files but keeps the Lua memory (global variables) as is
 
 #### `package reload all`
 
-> Reloads all Packages, restarting the whole Lua Virtual Machine |
+> Reloads all Packages, restarting the whole Lua Virtual Machine
 
 Since the `Load` event is triggered again when reloading, it's a good practice to write your Package so it works when reloaded while Players are already connected. For example, when spawning Characters for Players on `Player "Spawn"`, also loop through the already connected Players on `Package "Load"` (see the [Quick Start](/getting-started/quick-start.mdx#spawning-a-character-for-the-player)).
 

@@ -48,17 +48,17 @@ After started, if you type `help` you can see all the available commands:
 INFO  Starting nanos world CLI - Command Line Interface (beta)
 nanos world cli> help
 INFO  Available commands:
-	- install package|assets NAME...
+	- install (package|assets) <name>...
 		Installs from the Vault, with the requirements
-	- update package|assets NAME...
+	- update (package|assets) <name>...
 		Updates from the Vault
 	- check
 		Checks for updates
-	- add package|assets NAME
+	- add (package|assets) <name>
 		Creates a new one locally
-	- version package|assets NAME [patch|minor|major|X.Y.Z]
+	- version (package|assets) <name> [patch|minor|major|<version>]
 		Shows or changes the local version
-	- upload package|assets NAME [--bump patch|minor|major|X.Y.Z] [--changelog "TEXT"] [--release]
+	- upload (package|assets) <name> [--bump (patch|minor|major|<version>)] [--changelog "<text>"] [--release]
 		Uploads a new version to the Store
 	- help
 		Shows all commands
@@ -71,18 +71,17 @@ nanos world cli>
 
 ## All CLI Commands {/* #all-cli-commands */}
 
-| Commands | Description |
+Replace `<name>` with the name of your Package or Asset Pack. For `(package|assets)`, pick either `package` or `assets`. Anything inside `[]` is optional.
+
+`<name>...` means you can pass one or more names separated by spaces (e.g. `install package sandbox weapons`). Leave out the brackets, parentheses and dots when typing the command.
+
+| Command | Description |
 | :--- | :--- |
-| `install package [PACKAGE_NAMES...]` | Install Packages (and their requirements) from the Vault |
-| `update package [PACKAGE_NAMES...]` | Update Packages from the Vault |
-| `install assets [ASSET_NAMES...]` | Install Asset Packs from the Vault |
-| `update assets [ASSET_NAMES...]` | Update Asset Packs from the Vault |
-| `add package [PACKAGE_NAME]` | Creates a new local Package in an interactive way |
-| `add assets [ASSET_NAME]` | Creates a new local Asset Pack in an interactive way |
-| `version package [PACKAGE_NAME]` | Shows the version of a local Package, or changes it (see [Changing the Version](#changing-the-version)) |
-| `version assets [ASSET_NAME]` | Shows the version of a local Asset Pack, or changes it |
-| `upload package [PACKAGE_NAME]` | Uploads a new version of a Package to the Store (see [Uploading new Versions](#uploading-new-versions)) |
-| `upload assets [ASSET_NAME]` | Uploads a new version of an Asset Pack to the Store |
+| `install (package\|assets) <name>...` | Installs Packages or Asset Packs from the Vault, including their requirements |
+| `update (package\|assets) <name>...` | Updates Packages or Asset Packs from the Vault |
+| `add (package\|assets) <name>` | Creates a local Package or Asset Pack interactively |
+| `version (package\|assets) <name> [patch\|minor\|major\|<version>]` | Shows or [changes the local version](#changing-the-version) of a Package or Asset Pack |
+| `upload (package\|assets) <name> [--bump (patch\|minor\|major\|<version>)] [--changelog "<text>"] [--release]` | [Uploads a new version](#uploading-new-versions) of a Package or Asset Pack to the Store |
 | `check` | Check for Updates |
 | `help` | Display all Commands |
 | `stop` | Stops the CLI |
